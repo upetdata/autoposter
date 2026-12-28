@@ -652,7 +652,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-21
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -664,10 +664,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditangani oleh `recomputeContentStatus` (T-48) dan job rekonsiliasi (T-53).
 
 **Kriteria selesai:**
-- [ ] Jadwal `SCHEDULED`/`HELD` berubah menjadi `CANCELLED`; jadwal `PUBLISHED`/`PROCESSING` tidak diubah.
-- [ ] Delayed job terkait terhapus dari Redis.
-- [ ] Token terenkripsi di DB menjadi `null`; data workspace lain tidak tersentuh.
-- [ ] Audit log tercatat; action ditolak untuk role selain Owner/Admin.
+- [x] Jadwal `SCHEDULED`/`HELD` berubah menjadi `CANCELLED`; jadwal `PUBLISHED`/`PROCESSING` tidak diubah.
+- [x] Delayed job terkait terhapus dari Redis.
+- [x] Token terenkripsi di DB menjadi `null`; data workspace lain tidak tersentuh.
+- [x] Audit log tercatat; action ditolak untuk role selain Owner/Admin.
 
 ### T-34 — UI `/pages`: koneksi Meta, pemilih Halaman & status koneksi
 

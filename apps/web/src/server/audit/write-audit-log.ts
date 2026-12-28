@@ -4,6 +4,8 @@ import { getPrisma, type Prisma, type PrismaClient } from "@autoposter/db";
 export const AUDIT_ACTIONS = {
   META_CONNECTED: "meta.connected",
   META_DISCONNECTED: "meta.disconnected",
+  META_PAGE_DISCONNECTED: "meta.page_disconnected",
+  META_ACCOUNT_DISCONNECTED: "meta.account_disconnected",
   META_PAGE_SELECTED: "meta.page_selected",
   META_PAGES_SYNCED: "meta.pages_synced",
   MEMBER_INVITED: "member.invited",
