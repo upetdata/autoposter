@@ -512,7 +512,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-11, T-21, T-25
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -521,10 +521,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 **Deskripsi:** Server Action `requestAccountDeletion({ password })`: verifikasi sesi + konfirmasi password dengan `verifyPassword` (Argon2id); bila user adalah Owner dan masih ada anggota lain → 422 `TRANSFER_OWNERSHIP_REQUIRED`; bila lolos: batalkan seluruh jadwal non-terminal + hapus job antrean terkait, cabut/hapus token Meta (sertakan data akun/Halaman), soft-delete workspace (`deletedAt`), anonimkan data pribadi user (nama/email/gambar), hapus semua sesi & token verifikasi, tandai `ContentMedia` sebagai `PENDING_DELETE` (dihapus job cleanup T-61 maks. 30 hari), tulis audit. UI: Danger Zone di `/settings` dengan dialog konfirmasi password dan penjelasan dampak.
 
 **Kriteria selesai:**
-- [ ] Guard kepemilikan: Owner dengan anggota lain mendapat `TRANSFER_OWNERSHIP_REQUIRED`; password salah ditolak.
-- [ ] Setelah berhasil: user ter-logout dan tidak bisa login lagi; data pribadi teranonimkan; workspace soft-delete; media `PENDING_DELETE`.
-- [ ] Jadwal aktif milik workspace dibatalkan dan job-nya dihapus dari antrean.
-- [ ] Audit log tercatat tanpa menyimpan password.
+- [x] Guard kepemilikan: Owner dengan anggota lain mendapat `TRANSFER_OWNERSHIP_REQUIRED`; password salah ditolak.
+- [x] Setelah berhasil: user ter-logout dan tidak bisa login lagi; data pribadi teranonimkan; workspace soft-delete; media `PENDING_DELETE`.
+- [x] Jadwal aktif milik workspace dibatalkan dan job-nya dihapus dari antrean.
+- [x] Audit log tercatat tanpa menyimpan password.
 
 ### T-27 — Dashboard layout & `/dashboard`
 

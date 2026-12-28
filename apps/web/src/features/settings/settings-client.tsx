@@ -31,6 +31,7 @@ import {
   updateProfile,
   updateWorkspaceSettings,
 } from "@/server/actions/settings";
+import { DeleteAccountDialog } from "./delete-account-dialog";
 import { timezoneOptions } from "./settings-utils";
 import type {
   SettingsPreferences,
@@ -448,8 +449,15 @@ export function SettingsClient({
         <h2 id="danger-zone-heading" className="text-lg font-medium text-destructive">
           Danger Zone
         </h2>
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-muted-foreground sm:p-5">
-          Pengaturan penghapusan akun belum tersedia.
+        <div className="flex flex-col gap-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">Hapus akun</p>
+            <p className="text-muted-foreground">
+              Menghapus akun akan membatalkan jadwal, mencabut token Meta, menghapus media, dan
+              menganonimkan data profil kamu secara permanen.
+            </p>
+          </div>
+          <DeleteAccountDialog email={user.email} />
         </div>
       </section>
     </div>
