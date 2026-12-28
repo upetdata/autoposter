@@ -798,7 +798,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-10, T-13, T-21, T-39
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -820,10 +820,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - Tulis audit `content.created` / `content.updated`.
 
 **Kriteria selesai:**
-- [ ] Unit/integration test tiap status: `PENDING_APPROVAL`, `PROCESSING`, `PUBLISHED`, `SCHEDULED`/`HELD` (dengan & tanpa konfirmasi), `FAILED`, `APPROVED`, `REJECTED`.
-- [ ] Edit terjadwal yang dikonfirmasi membatalkan jadwal non-terminal + menghapus job + mengosongkan approval.
-- [ ] Jumlah `ContentVersion` tidak pernah > 5; save tanpa perubahan tidak menambah versi.
-- [ ] Media workspace lain ditolak; audit log tercatat untuk create/update.
+- [x] Unit/integration test tiap status: `PENDING_APPROVAL`, `PROCESSING`, `PUBLISHED`, `SCHEDULED`/`HELD` (dengan & tanpa konfirmasi), `FAILED`, `APPROVED`, `REJECTED`.
+- [x] Edit terjadwal yang dikonfirmasi membatalkan jadwal non-terminal + menghapus job + mengosongkan approval.
+- [x] Jumlah `ContentVersion` tidak pernah > 5; save tanpa perubahan tidak menambah versi.
+- [x] Media workspace lain ditolak; audit log tercatat untuk create/update.
 
 ### T-41 — Server Action `deleteContent` (soft delete)
 
