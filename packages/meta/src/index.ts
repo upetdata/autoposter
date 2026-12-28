@@ -46,6 +46,13 @@ export {
   type MetaApiErrorOptions,
 } from "./errors";
 export {
+  META_WEBHOOK_SIGNATURE_HEADER,
+  parseMetaWebhookPayload,
+  verifyMetaWebhookSignature,
+  type MetaWebhookEvent,
+  type MetaWebhookVerifyInput,
+} from "./webhook";
+export {
   META_ERROR_FIXTURES,
   createMockMetaClient,
   createMockResponse,

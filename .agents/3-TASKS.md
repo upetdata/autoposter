@@ -691,7 +691,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-22, T-29
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -702,10 +702,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - `POST`: baca **raw body** (`await request.text()`) lalu verifikasi `X-Hub-Signature-256` (`sha256=<hex>`) memakai HMAC-SHA256 + `META_APP_SECRET` dan perbandingan timing-safe; tolak 401 bila tidak cocok sebelum parsing JSON. Untuk event `deauthorize` (objek `user`): cari `MetaAccount` berdasarkan `fbUserId`, set status `REVOKED`, kosongkan token, set Halaman terkait `NEEDS_RECONNECT` + kosongkan token Halaman, ubah `PageSchedule` `SCHEDULED` pada Halaman tersebut menjadi `HELD`, kirim notifikasi `NEEDS_RECONNECT` (T-22), tulis audit. Untuk event penghapusan data (`data_deletion`): tandai akun/Halaman terkait `REVOKED`/`NEEDS_RECONNECT`, tahan jadwal `SCHEDULED` → `HELD`, catat permintaan di audit log. Handler harus idempoten untuk event berulang dan membalas 200 dengan cepat.
 
 **Kriteria selesai:**
-- [ ] `GET` challenge membalas teks challenge; token verifikasi salah → 403.
-- [ ] `POST` tanpa signature / signature salah → 401; raw body diverifikasi sebelum `JSON.parse`.
-- [ ] `deauthorize` valid: akun `REVOKED`, token `null`, Halaman `NEEDS_RECONNECT`, jadwal `SCHEDULED` → `HELD`, notifikasi & audit tercatat.
-- [ ] Event yang sama dikirim dua kali tidak menimbulkan notifikasi/audit ganda.
+- [x] `GET` challenge membalas teks challenge; token verifikasi salah → 403.
+- [x] `POST` tanpa signature / signature salah → 401; raw body diverifikasi sebelum `JSON.parse`.
+- [x] `deauthorize` valid: akun `REVOKED`, token `null`, Halaman `NEEDS_RECONNECT`, jadwal `SCHEDULED` → `HELD`, notifikasi & audit tercatat.
+- [x] Event yang sama dikirim dua kali tidak menimbulkan notifikasi/audit ganda.
 
 ### T-36 — Worker `check-meta-connections` (setiap 6 jam)
 

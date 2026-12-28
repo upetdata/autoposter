@@ -8,6 +8,8 @@ export const AUDIT_ACTIONS = {
   META_ACCOUNT_DISCONNECTED: "meta.account_disconnected",
   META_PAGE_SELECTED: "meta.page_selected",
   META_PAGES_SYNCED: "meta.pages_synced",
+  META_WEBHOOK_DEAUTHORIZED: "meta.webhook_deauthorized",
+  META_DATA_DELETION_RECEIVED: "meta.data_deletion_received",
   MEMBER_INVITED: "member.invited",
   MEMBER_INVITATION_RESENT: "member.invitation_resent",
   MEMBER_INVITATION_REVOKED: "member.invitation_revoked",
