@@ -611,7 +611,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-11, T-14, T-21, T-30
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -622,11 +622,11 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 - `GET /api/meta/oauth/callback?code=&state=&error=`: baca cookie state, verifikasi signature, expiry, nonce = `state` query, dan `userId` = user sesi saat ini; selalu hapus cookie state; bila `error=access_denied` atau error lain → redirect `/pages?connect=error&reason=...` tanpa menyimpan data; tukar `code` → long-lived user token (T-30); ambil `fbUserId`/`fbUserName`; enkripsi user token lalu upsert `MetaAccount` (`workspaceId + fbUserId`, status `CONNECTED`, `connectedById`, `lastCheckedAt`); panggil `listManagedPages` lalu simpan kandidat Halaman (termasuk token halaman terenkripsi) ke Redis key `meta:oauth:{workspaceId}:{metaAccountId}` TTL 10 menit; tulis audit `meta.account_connected`; redirect `/pages?connect=1&account={metaAccountId}`.
 
 **Kriteria selesai:**
-- [ ] State salah, kedaluwarsa, tidak cocok dengan sesi, atau cookie hilang → ditolak tanpa memanggil Meta.
-- [ ] Akun ke-4 ditolak (limit 3 akun aktif).
-- [ ] `access_denied` tidak menyimpan apa pun dan menampilkan pesan di `/pages`.
-- [ ] Token user tersimpan terenkripsi (ciphertext/iv/tag/keyVersion), cookie state selalu dihapus setelah callback.
-- [ ] Redirect sukses ke `/pages?connect=1`; error tidak membocorkan detail internal.
+- [x] State salah, kedaluwarsa, tidak cocok dengan sesi, atau cookie hilang → ditolak tanpa memanggil Meta.
+- [x] Akun ke-4 ditolak (limit 3 akun aktif).
+- [x] `access_denied` tidak menyimpan apa pun dan menampilkan pesan di `/pages`.
+- [x] Token user tersimpan terenkripsi (ciphertext/iv/tag/keyVersion), cookie state selalu dihapus setelah callback.
+- [x] Redirect sukses ke `/pages?connect=1`; error tidak membocorkan detail internal.
 
 ### T-32 — Server Actions `selectFacebookPages` & `syncFacebookPages`
 
