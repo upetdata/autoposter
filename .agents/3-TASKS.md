@@ -754,7 +754,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-13
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -769,10 +769,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - `deleteObject(key)` → idempoten untuk key yang sudah tidak ada.
 
 **Kriteria selesai:**
-- [ ] Unit test dengan mock S3: format object key benar dan tidak mengandung nama file asli.
-- [ ] Presign PUT memuat `Content-Type` & `Content-Length` serta kedaluwarsa 600 detik; presign GET ≤ 15 menit.
-- [ ] `deleteObject` idempoten; `headObject` mengembalikan `exists=false` untuk objek tidak ada.
-- [ ] Tidak ada kredensial hardcoded maupun ACL `public-read`.
+- [x] Unit test dengan mock S3: format object key benar dan tidak mengandung nama file asli.
+- [x] Presign PUT memuat `Content-Type` & `Content-Length` serta kedaluwarsa 600 detik; presign GET ≤ 15 menit.
+- [x] `deleteObject` idempoten; `headObject` mengembalikan `exists=false` untuk objek tidak ada.
+- [x] Tidak ada kredensial hardcoded maupun ACL `public-read`.
 
 ### T-39 — Route upload: `/api/uploads/presign` & `/api/uploads/[mediaId]/complete`
 
