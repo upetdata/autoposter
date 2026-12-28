@@ -80,9 +80,18 @@ export function createMockResponse(response: MockMetaResponse): Response {
   return new Response(body, { status, headers });
 }
 
+const SENSITIVE_QUERY_KEYS = new Set([
+  "access_token",
+  "client_secret",
+  "fb_exchange_token",
+  "code",
+]);
+
 function sanitizeUrl(rawUrl: string): { url: string; query: Record<string, string> } {
   const parsed = new URL(rawUrl);
-  parsed.searchParams.delete("access_token");
+  for (const key of SENSITIVE_QUERY_KEYS) {
+    if (parsed.searchParams.has(key)) parsed.searchParams.set(key, "[redacted]");
+  }
   const query: Record<string, string> = {};
   for (const [key, value] of parsed.searchParams.entries()) query[key] = value;
   return { url: parsed.toString(), query };

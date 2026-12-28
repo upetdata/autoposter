@@ -588,7 +588,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-29
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -602,10 +602,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 - `getPageInfo({ pageId, accessToken })` → `GET /{pageId}?fields=id,name,tasks,picture` untuk validasi token & izin Halaman.
 
 **Kriteria selesai:**
-- [ ] Unit test dengan mock: URL login memuat 4 scope & state; penukaran token berjalan 2 langkah dan menghasilkan `expiresAt`.
-- [ ] `listManagedPages` menangani respons lebih dari satu halaman (pagination) dan menandai Halaman tanpa `CREATE_CONTENT` sebagai tidak bisa dipilih.
-- [ ] `error_access_denied` dan token tidak valid menghasilkan error yang dapat diklasifikasikan (T-29).
-- [ ] Tidak ada token/App Secret di log atau pesan error yang dikembalikan ke client.
+- [x] Unit test dengan mock: URL login memuat 4 scope & state; penukaran token berjalan 2 langkah dan menghasilkan `expiresAt`.
+- [x] `listManagedPages` menangani respons lebih dari satu halaman (pagination) dan menandai Halaman tanpa `CREATE_CONTENT` sebagai tidak bisa dipilih.
+- [x] `error_access_denied` dan token tidak valid menghasilkan error yang dapat diklasifikasikan (T-29).
+- [x] Tidak ada token/App Secret di log atau pesan error yang dikembalikan ke client.
 
 ### T-31 — Route OAuth: `/api/meta/oauth/start` & `/api/meta/oauth/callback`
 

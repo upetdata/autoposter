@@ -264,7 +264,7 @@ describe("mock Meta client & fixture", () => {
     expect(globalFetch).not.toHaveBeenCalled();
     expect(calls).toHaveLength(3);
     expect(calls[0]!.url).not.toContain("token-rahasia");
-    expect(calls[0]!.query).toEqual({ fields: "id,name" });
+    expect(calls[0]!.query).toEqual({ fields: "id,name", access_token: "[redacted]" });
     globalFetch.mockRestore();
   });
 });
