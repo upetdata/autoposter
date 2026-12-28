@@ -201,11 +201,14 @@ export function hashIp(ip: string, options: { secret?: string } = {}): string {
 /** Hash token undangan/reset agar token mentah tidak pernah disimpan di DB. */
 export function hashToken(token: string, options: { secret?: string } = {}): string {
   const secret =
-    options.secret ??
-    process.env.AUDIT_HASH_SECRET ??
-    process.env.BETTER_AUTH_SECRET ??
-    process.env.TOKEN_ENCRYPTION_KEY ??
-    "";
+    [
+      options.secret,
+      process.env.AUDIT_HASH_SECRET,
+      process.env.BETTER_AUTH_SECRET,
+      process.env.TOKEN_ENCRYPTION_KEY,
+    ]
+      .find((value) => typeof value === "string" && value.trim().length > 0)
+      ?.trim() ?? "";
   if (secret.length < 16) {
     throw new Error("Secret hash token belum dikonfigurasi.");
   }
