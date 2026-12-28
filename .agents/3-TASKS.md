@@ -729,7 +729,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-22, T-32
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -741,10 +741,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - Tulis audit untuk tiap jadwal yang dipulihkan/digagalkan. Penyelarasan status agregat `Content` mengikuti `recomputeContentStatus` (T-48)/rekonsiliasi (T-53).
 
 **Kriteria selesai:**
-- [ ] Test dengan waktu terkontrol: jadwal dalam toleransi kembali `SCHEDULED` dan job ter-enqueue (segera bila sudah jatuh tempo).
-- [ ] Jadwal lewat 60 menit menjadi `FAILED` dengan `RECONNECT_TIMEOUT` + notifikasi.
-- [ ] Hanya jadwal `HELD` milik Halaman yang bersangkutan yang diproses; jadwal `PUBLISHED`/`CANCELLED` tidak disentuh.
-- [ ] Idempoten: memanggil ulang tidak membuat job/notifikasi ganda.
+- [x] Test dengan waktu terkontrol: jadwal dalam toleransi kembali `SCHEDULED` dan job ter-enqueue (segera bila sudah jatuh tempo).
+- [x] Jadwal lewat 60 menit menjadi `FAILED` dengan `RECONNECT_TIMEOUT` + notifikasi.
+- [x] Hanya jadwal `HELD` milik Halaman yang bersangkutan yang diproses; jadwal `PUBLISHED`/`CANCELLED` tidak disentuh.
+- [x] Idempoten: memanggil ulang tidak membuat job/notifikasi ganda.
 
 ---
 
