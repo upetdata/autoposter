@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 import {
   MAX_WORKSPACE_SEATS,
   can,
@@ -155,8 +155,6 @@ export function TeamClient({ workspaceName, actor, members, invitations }: TeamC
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <Toaster position="top-right" richColors />
-
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Tim</h1>
         <p className="text-sm text-muted-foreground">
