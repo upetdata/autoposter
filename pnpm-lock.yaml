@@ -50,6 +50,9 @@ importers:
       '@autoposter/queue':
         specifier: workspace:*
         version: link:../../packages/queue
+      '@autoposter/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@hookform/resolvers':
         specifier: ^7.0.37
         version: 7.0.37(@standard-schema/spec@1.1.0)(ajv@8.21.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(valibot@1.4.2(typescript@5.9.3))(zod@4.6.7)
@@ -86,6 +89,9 @@ importers:
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
+      image-size:
+        specifier: ^2.4.0
+        version: 2.4.0
       ioredis:
         specifier: ^5.11.1
         version: 5.11.1
@@ -2793,6 +2799,11 @@ packages:
   ignore@7.0.18:
     resolution: {integrity: sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==}
     engines: {node: '>= 4'}
+
+  image-size@2.4.0:
+    resolution: {integrity: sha512-eGePLgMFrKqI7uDdbn961p+yrb1UbpU2pB/918H+FEhUc9Vtsh59x7hfBN+oa0rpxeTo3tiNOmR5O47AWbWwTw==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   import-fresh@3.3.1:
     resolution: {integrity: sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ==}
@@ -5900,6 +5911,8 @@ snapshots:
   ignore@5.3.2: {}
 
   ignore@7.0.18: {}
+
+  image-size@2.4.0: {}
 
   import-fresh@3.3.1:
     dependencies:
