@@ -1,0 +1,26 @@
+{
+  "name": "autoposter",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:e2e": "turbo test:e2e",
+    "db:generate": "pnpm --filter @autoposter/db generate",
+    "db:migrate": "pnpm --filter @autoposter/db migrate",
+    "db:migrate:deploy": "pnpm --filter @autoposter/db migrate:deploy",
+    "db:seed": "pnpm --filter @autoposter/db seed",
+    "db:studio": "pnpm --filter @autoposter/db studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "prettier": "^3.5.3"
+  }
+}
