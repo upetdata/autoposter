@@ -11,6 +11,34 @@ export {
   extractGraphError,
 } from "./client";
 export {
+  META_ACCOUNTS_PAGE_FIELDS,
+  META_ACCOUNTS_PAGE_LIMIT,
+  META_CAN_CREATE_CONTENT_TASK,
+  META_OAUTH_DIALOG_BASE,
+  META_OAUTH_SCOPES,
+  META_PAGE_INFO_FIELDS,
+  getMetaOAuthConfig,
+  type MetaOAuthConfig,
+} from "./constants";
+export {
+  buildLoginUrl,
+  exchangeCodeForLongLivedUserToken,
+  getMe,
+  parseOAuthCallbackError,
+  type BuildLoginUrlInput,
+  type ExchangeCodeInput,
+  type LongLivedUserToken,
+  type MeInfo,
+  type MetaOAuthCallbackParams,
+} from "./oauth";
+export {
+  getPageInfo,
+  listManagedPages,
+  type GetPageInfoInput,
+  type ManagedPage,
+  type PageInfo,
+} from "./pages";
+export {
   MetaApiError,
   classifyMetaError,
   createMetaApiError,
