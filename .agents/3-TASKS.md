@@ -422,7 +422,7 @@ Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-18, T-21
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -439,11 +439,11 @@ Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better
 Tambahkan template email non-auth: undangan workspace, permintaan approval, keputusan approval, publikasi gagal, perlu reconnect, pengingat profil (HTML + teks). Buat `GET /api/notifications?unreadOnly=&cursor=` yang mengembalikan item milik user login, `nextCursor`, dan `unreadCount` (cursor pagination default 20, maks 50). Buat Server Actions `markNotificationRead({ notificationId })` dan `markAllNotificationsRead()` yang idempoten.
 
 **Kriteria selesai:**
-- [ ] Unit test aturan penerima per event (mis. pengaju tidak menerima `APPROVAL_REQUESTED` miliknya sendiri).
-- [ ] `GET /api/notifications` hanya mengembalikan notifikasi user yang login; user lain/workspace lain tidak bisa membacanya.
-- [ ] `markNotificationRead` tidak bisa menandai notifikasi milik user lain; idempoten.
-- [ ] Email hanya di-enqueue bila preferensi user aktif; `idempotencyKey` sesuai format.
-- [ ] Semua template email non-auth memiliki fallback teks biasa.
+- [x] Unit test aturan penerima per event (mis. pengaju tidak menerima `APPROVAL_REQUESTED` miliknya sendiri).
+- [x] `GET /api/notifications` hanya mengembalikan notifikasi user yang login; user lain/workspace lain tidak bisa membacanya.
+- [x] `markNotificationRead` tidak bisa menandai notifikasi milik user lain; idempoten.
+- [x] Email hanya di-enqueue bila preferensi user aktif; `idempotencyKey` sesuai format.
+- [x] Semua template email non-auth memiliki fallback teks biasa.
 
 ### T-23 — Server Actions tim: undangan, peran & kepemilikan
 
