@@ -153,6 +153,12 @@ importers:
       '@autoposter/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@autoposter/email':
+        specifier: workspace:*
+        version: link:../../packages/email
+      '@autoposter/meta':
+        specifier: workspace:*
+        version: link:../../packages/meta
       '@autoposter/queue':
         specifier: workspace:*
         version: link:../../packages/queue

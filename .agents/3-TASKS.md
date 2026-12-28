@@ -711,7 +711,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-22, T-30
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -720,10 +720,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 **Deskripsi:** Job repeatable (scheduler `check-meta-connections`, tiap 6 jam) memeriksa semua `MetaAccount` berstatus `CONNECTED`/`NEEDS_RECONNECT` dan `FacebookPage` berstatus `CONNECTED`/`NEEDS_RECONNECT`: dekripsi user token → `getMe()`; dekripsi Page token → `getPageInfo()` dan cek task `CREATE_CONTENT`; perbarui `lastCheckedAt`. Bila token user tidak valid/izin dicabut → `MetaAccount.status = NEEDS_RECONNECT`; bila token Halaman tidak valid, `CREATE_CONTENT` hilang, atau Halaman tidak dapat diakses → `FacebookPage.status = NEEDS_RECONNECT` dan semua `PageSchedule` berstatus `SCHEDULED` pada Halaman itu diubah menjadi `HELD`. Kirim notifikasi `NEEDS_RECONNECT` ke Owner/Admin (in-app + email sesuai preferensi) **hanya saat terjadi transisi** ke `NEEDS_RECONNECT` agar tidak spam tiap 6 jam. Error jaringan/transient tidak mengubah status (cukup di-log dan dicoba lagi di jadwal berikutnya); error AUTH yang menandai reconnect. Tulis audit.
 
 **Kriteria selesai:**
-- [ ] Test: token valid → tidak ada perubahan; token AUTH invalid → `NEEDS_RECONNECT` + jadwal `SCHEDULED` → `HELD` + notifikasi.
-- [ ] Run berulang saat status sudah `NEEDS_RECONNECT` tidak mengirim notifikasi ganda.
-- [ ] Error jaringan/timeout tidak menandai `NEEDS_RECONNECT`.
-- [ ] Job selesai meski satu akun gagal (error diisolasi per akun/Halaman, dicatat ke log).
+- [x] Test: token valid → tidak ada perubahan; token AUTH invalid → `NEEDS_RECONNECT` + jadwal `SCHEDULED` → `HELD` + notifikasi.
+- [x] Run berulang saat status sudah `NEEDS_RECONNECT` tidak mengirim notifikasi ganda.
+- [x] Error jaringan/timeout tidak menandai `NEEDS_RECONNECT`.
+- [x] Job selesai meski satu akun gagal (error diisolasi per akun/Halaman, dicatat ke log).
 
 ### T-37 — Reconnect recovery: jadwal `HELD` → `SCHEDULED` / `FAILED`
 
