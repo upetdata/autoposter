@@ -570,7 +570,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-10
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -579,10 +579,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 **Deskripsi:** Buat paket `@autoposter/meta` (server-only): `MetaClient` dengan versi dari `META_GRAPH_VERSION`, base URL `https://graph.facebook.com/{version}` dan `https://graph-video.facebook.com/{version}`; timeout connect 10 detik dan read 60 detik (`AbortSignal`); helper `request<T>(path, { method, query, body, accessToken, formData })`; `fetch` dapat diinjeksi agar mudah di-mock di test. Parse error Graph API `{ error: { message, type, code, error_subcode, fbtrace_id } }` dan kembalikan `MetaApiError` yang membawa `httpStatus`, `code`, `subcode`, `fbtraceId`, `retryAfterSeconds`, serta flag `requestSent`. Sediakan `classifyMetaError()` dengan empat kategori: `AUTH` (mis. code 190/10/200/102, token kedaluwarsa/dicabut), `RETRYABLE` (HTTP 5xx, HTTP 429, rate limit Meta, error jaringan sebelum request terkirim), `PERMANENT` (media/format ditolak, konten melanggar kebijakan, Halaman nonaktif), dan `UNCERTAIN` (timeout/putus setelah body terkirim). Sediakan fixture respons + mock client untuk web dan worker test.
 
 **Kriteria selesai:**
-- [ ] Unit test memetakan contoh error tiap kategori dengan benar (AUTH, RETRYABLE, PERMANENT, UNCERTAIN).
-- [ ] `Retry-After` diparse menjadi `retryAfterSeconds`; timeout membatalkan request dan ditandai `UNCERTAIN` bila request sudah terkirim.
-- [ ] `App Secret` dan token tidak pernah di-log; paket tidak diimpor dari komponen client.
-- [ ] Mock client/fixture dapat mengembalikan respons sukses dan error tanpa memanggil Meta sungguhan.
+- [x] Unit test memetakan contoh error tiap kategori dengan benar (AUTH, RETRYABLE, PERMANENT, UNCERTAIN).
+- [x] `Retry-After` diparse menjadi `retryAfterSeconds`; timeout membatalkan request dan ditandai `UNCERTAIN` bila request sudah terkirim.
+- [x] `App Secret` dan token tidak pernah di-log; paket tidak diimpor dari komponen client.
+- [x] Mock client/fixture dapat mengembalikan respons sukses dan error tanpa memanggil Meta sungguhan.
 
 ### T-30 — `packages/meta`: OAuth, long-lived token & daftar Halaman
 
