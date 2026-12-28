@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 import {
   MAX_ACTIVE_META_ACCOUNTS,
   MAX_ACTIVE_PAGES,
@@ -432,7 +432,6 @@ export function SettingsClient({
 }: SettingsClientProps) {
   return (
     <div className="mx-auto max-w-3xl space-y-10">
-      <Toaster position="top-right" richColors />
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Pengaturan</h1>
         <p className="text-sm text-muted-foreground">

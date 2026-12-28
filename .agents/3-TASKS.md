@@ -548,7 +548,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-22, T-27
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -557,10 +557,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 **Deskripsi:** Pasang `QueryClientProvider` TanStack Query di client boundary dashboard. `NotificationBell` di topbar: polling `GET /api/notifications?unreadOnly=true` tiap 30 detik (`refetchInterval: 30000`, `refetchIntervalInBackground: false`, `staleTime: 10000`), badge jumlah belum dibaca, dropdown item terbaru dengan tautan, tombol "Tandai semua dibaca". Halaman `/notifications`: tab Semua/Belum dibaca, cursor pagination ("Muat lebih banyak"), tombol tandai dibaca per item dan semua, klik item menandai dibaca lalu navigasi ke `link`, empty state. Mutasi memakai Server Action lalu invalidate query.
 
 **Kriteria selesai:**
-- [ ] Badge ter-update ≤ 30 detik; polling berhenti saat tab tidak aktif.
-- [ ] Tandai satu/semua dibaca memperbarui daftar dan jumlah belum dibaca.
-- [ ] Hanya notifikasi milik user login yang tampil.
-- [ ] Klik notifikasi mengarah ke `link` yang benar (konten, halaman, approval, pengaturan).
+- [x] Badge ter-update ≤ 30 detik; polling berhenti saat tab tidak aktif.
+- [x] Tandai satu/semua dibaca memperbarui daftar dan jumlah belum dibaca.
+- [x] Hanya notifikasi milik user login yang tampil.
+- [x] Klik notifikasi mengarah ke `link` yang benar (konten, halaman, approval, pengaturan).
 
 ---
 
