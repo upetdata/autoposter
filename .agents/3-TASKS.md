@@ -673,7 +673,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M4 — Integrasi Meta
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-30, T-31, T-32, T-33
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -682,10 +682,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 **Deskripsi:** Halaman `/pages`: daftar `MetaAccount` beserta Halaman terhubung (avatar, nama, badge status `CONNECTED`/`NEEDS_RECONNECT`/`DISABLED`/`REVOKED`, `tasks`, `lastSyncedAt`, jumlah jadwal aktif). Tombol "Hubungkan Facebook" untuk Owner/Admin dengan email terverifikasi, nonaktif + penjelasan bila kuota 3 akun / 5 Halaman penuh atau email belum terverifikasi. Saat `?connect=1`, tampilkan modal pemilih Halaman dari kandidat Redis: checkbox Halaman dengan `CREATE_CONTENT` (Halaman tanpa task dinonaktifkan + alasan), penghitung sisa kuota 5, konfirmasi → `selectFacebookPages`; bila kandidat kedaluwarsa tampilkan tombol "Muat ulang daftar Halaman" (panggil sinkronisasi). Tombol "Sinkronkan" (`syncFacebookPages`) dengan loading state. Tombol putuskan per Halaman/akun dengan dialog konfirmasi yang menjelaskan jadwal belum terbit akan dibatalkan. Banner pesan dari query string (OAuth ditolak, batas akun, kandidat kedaluwarsa). Anggota non-Owner/Admin hanya dapat melihat.
 
 **Kriteria selesai:**
-- [ ] Alur klik "Hubungkan Facebook" → OAuth → kembali → pilih Halaman → Halaman tersimpan berjalan end-to-end (dengan Meta di-mock).
-- [ ] Kuota 3 akun & 5 Halaman tampil dan ditegakkan; tombol nonaktif dengan penjelasan.
-- [ ] Status `NEEDS_RECONNECT` menampilkan tombol "Hubungkan ulang"; error 409 tampil jelas.
-- [ ] UI mengikuti peran; empty state berisi langkah koneksi.
+- [x] Alur klik "Hubungkan Facebook" → OAuth → kembali → pilih Halaman → Halaman tersimpan berjalan end-to-end (dengan Meta di-mock).
+- [x] Kuota 3 akun & 5 Halaman tampil dan ditegakkan; tombol nonaktif dengan penjelasan.
+- [x] Status `NEEDS_RECONNECT` menampilkan tombol "Hubungkan ulang"; error 409 tampil jelas.
+- [x] UI mengikuti peran; empty state berisi langkah koneksi.
 
 ### T-35 — Webhook Meta `/api/meta/webhook`
 
