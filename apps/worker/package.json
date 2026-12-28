@@ -15,6 +15,8 @@
     "@autoposter/config": "workspace:*",
     "@autoposter/core": "workspace:*",
     "@autoposter/db": "workspace:*",
+    "@autoposter/email": "workspace:*",
+    "@autoposter/meta": "workspace:*",
     "@autoposter/queue": "workspace:*",
     "bullmq": "5.81.6",
     "ioredis": "^5.11.1"
