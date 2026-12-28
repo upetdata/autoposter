@@ -490,7 +490,7 @@ Tambahkan template email non-auth: undangan workspace, permintaan approval, kepu
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-13, T-21, T-23
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -503,10 +503,10 @@ Tambahkan template email non-auth: undangan workspace, permintaan approval, kepu
 UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya Owner/Admin), info kuota terpakai (akun Meta, Halaman, anggota, generate AI hari ini), dan area Danger Zone (dilengkapi di T-26).
 
 **Kriteria selesai:**
-- [ ] Validasi Zod di server dan client; pesan error ramah.
-- [ ] Non-Owner/Admin tidak dapat melihat form workspace maupun memanggil action-nya (403).
-- [ ] Perubahan waktu tampil konsisten di kalender/dashboard; `scheduledFor` yang sudah ada di DB tidak berubah.
-- [ ] Perubahan pengaturan workspace tercatat di `AuditLog`.
+- [x] Validasi Zod di server dan client; pesan error ramah.
+- [x] Non-Owner/Admin tidak dapat melihat form workspace maupun memanggil action-nya (403).
+- [x] Perubahan waktu tampil konsisten di kalender/dashboard; `scheduledFor` yang sudah ada di DB tidak berubah.
+- [x] Perubahan pengaturan workspace tercatat di `AuditLog`.
 
 ### T-26 — Hapus akun (`requestAccountDeletion`) + Danger Zone di `/settings`
 
