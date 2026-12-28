@@ -1,0 +1,23 @@
+{
+  "name": "@autoposter/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@autoposter/config": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "ioredis": "^5.11.1",
+    "vitest": "^5.1.2"
+  }
+}

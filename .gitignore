@@ -11,7 +11,8 @@ yarn-error.log*
 .pnpm-debug.log*
 .DS_Store
 *.swp
-src/generated
+**/src/generated
+*.tsbuildinfo
 coverage
 .cache
 .vercel

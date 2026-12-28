@@ -1,0 +1,28 @@
+{
+  "name": "@autoposter/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsup",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@autoposter/config": "workspace:*",
+    "@autoposter/core": "workspace:*",
+    "@autoposter/db": "workspace:*",
+    "@autoposter/queue": "workspace:*",
+    "bullmq": "5.81.6",
+    "ioredis": "^5.11.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}

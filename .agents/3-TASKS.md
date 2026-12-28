@@ -40,7 +40,7 @@
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** —
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -49,15 +49,15 @@
 **Deskripsi:** Siapkan fondasi monorepo: pnpm workspace (`apps/*`, `packages/*`), root `package.json` dengan `packageManager` pnpm 10 dan `engines.node` 24.x, `turbo.json` (task `build`, `dev`, `lint`, `typecheck`, `test`, `test:e2e` dengan `dependsOn: ["^build"]`), `tsconfig.base.json` strict (`strict`, `noUncheckedIndexedAccess`, `moduleResolution: bundler`), `.npmrc`, `.gitignore` (`.env*`, `node_modules`, `.next`, `dist`, `src/generated`), dan `.nvmrc`.
 
 **Kriteria selesai:**
-- [ ] `pnpm install` berhasil dari root.
-- [ ] `pnpm turbo run lint typecheck` berjalan tanpa error pada workspace kosong.
-- [ ] `pnpm-workspace.yaml` mendeteksi `apps/*` dan `packages/*`.
+- [x] `pnpm install` berhasil dari root.
+- [x] `pnpm turbo run lint typecheck` berjalan tanpa error pada workspace kosong.
+- [x] `pnpm-workspace.yaml` mendeteksi `apps/*` dan `packages/*`.
 
 ### T-02 — Scaffold `apps/web`: Next.js 16, Tailwind 4, shadcn/ui
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-01
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -66,15 +66,15 @@
 **Deskripsi:** Inisialisasi paket `@autoposter/web` dengan Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4 (`@tailwindcss/postcss`), dan shadcn/ui. Buat root layout, token tema di `globals.css`, `components.json`, komponen UI dasar (button, input, form, dialog, dropdown, table, badge, toast/sonner, tabs, date-picker, skeleton). Buat route placeholder untuk semua halaman Bagian 3: `(auth)` login/register/forgot-password/reset-password/verify-email; `(dashboard)` dashboard, content, content/new, content/[id], calendar, pages, approvals, team, notifications, settings; dan `invite/[token]`. Siapkan folder kosong `features/`, `server/`, `lib/`. Script: `dev`, `build`, `start`, `lint`, `typecheck`.
 
 **Kriteria selesai:**
-- [ ] `pnpm --filter @autoposter/web dev` menampilkan layout dan seluruh route placeholder merespons 200.
-- [ ] `pnpm --filter @autoposter/web build` sukses di Node.js 24.
-- [ ] Komponen shadcn/ui dapat ditambahkan tanpa error konfigurasi.
+- [x] `pnpm --filter @autoposter/web dev` menampilkan layout dan seluruh route placeholder merespons 200.
+- [x] `pnpm --filter @autoposter/web build` sukses di Node.js 24.
+- [x] Komponen shadcn/ui dapat ditambahkan tanpa error konfigurasi.
 
 ### T-03 — Scaffold `apps/worker`: entry point, health server, graceful shutdown
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-01
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -83,15 +83,15 @@
 **Deskripsi:** Buat paket `@autoposter/worker` (Node.js + TypeScript, dijalankan dengan `tsx` saat dev dan hasil build saat produksi). Entry `src/index.ts` memuat env dari `@autoposter/config`, menjalankan HTTP server internal di `WORKER_PORT` (default 3001) dengan `GET /health` (sementara status `ok`; pengecekan DB/Redis dilengkapi di T-60), dan mendaftarkan handler `SIGTERM`/`SIGINT` yang berhenti menerima job, menunggu job aktif selesai maksimal 30 detik, lalu menutup koneksi Redis/DB. Tambahkan dependency `bullmq`, `@autoposter/queue`, `@autoposter/db`, `@autoposter/config`, `@autoposter/core`.
 
 **Kriteria selesai:**
-- [ ] Worker start dan `GET http://localhost:3001/health` mengembalikan 200.
-- [ ] `SIGTERM`/Ctrl+C menghentikan proses dengan bersih.
-- [ ] Worker tidak membuka domain/port publik.
+- [x] Worker start dan `GET http://localhost:3001/health` mengembalikan 200.
+- [x] `SIGTERM`/Ctrl+C menghentikan proses dengan bersih.
+- [x] Worker tidak membuka domain/port publik.
 
 ### T-04 — `packages/config`: validasi env terpusat + `.env.example`
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-01
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -100,15 +100,15 @@
 **Deskripsi:** Buat `@autoposter/config` berisi skema Zod untuk seluruh variabel Bagian 5 Tech Spec, dipisah per kebutuhan (common/web/worker): `APP_URL`, `DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET` (≥ 32 karakter), `BETTER_AUTH_URL`, `META_APP_ID`, `META_APP_SECRET`, `META_GRAPH_VERSION` (default `v27.0`), `META_REDIRECT_URI`, `META_WEBHOOK_VERIFY_TOKEN`, `TOKEN_ENCRYPTION_KEY` (+ `TOKEN_ENCRYPTION_KEY_PREVIOUS` opsional; wajib base64 tepat 32 byte), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT`, `OPENAI_API_KEY`, `AI_MODEL`, `RESEND_API_KEY`, `EMAIL_FROM`, `SENTRY_DSN` (opsional), `LOG_LEVEL`, `CRON_SECRET`, `PUBLISH_CONCURRENCY` (default 5), `WORKER_PORT` (default 3001). Ekspor `env` bertipe; jangan pernah mencetak nilai secret ke log. Tulis `.env.example` lengkap dengan komentar.
 
 **Kriteria selesai:**
-- [ ] Unit test: env valid lolos; env wajib hilang atau `TOKEN_ENCRYPTION_KEY` bukan 32 byte gagal dengan pesan jelas.
-- [ ] `.env.example` memuat semua variabel yang dipakai kode.
-- [ ] Pesan error validasi tidak membocorkan nilai secret.
+- [x] Unit test: env valid lolos; env wajib hilang atau `TOKEN_ENCRYPTION_KEY` bukan 32 byte gagal dengan pesan jelas.
+- [x] `.env.example` memuat semua variabel yang dipakai kode.
+- [x] Pesan error validasi tidak membocorkan nilai secret.
 
 ### T-05 — Docker Compose lokal (PostgreSQL 17 + Redis 7) + script root
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-01
 - **Estimasi:** 2 jam
 - **Tanggal:** 2026-12-28
@@ -117,15 +117,15 @@
 **Deskripsi:** Buat `docker-compose.yml` berisi `postgres:17` (volume persisten, healthcheck `pg_isready`, port 5432) dan `redis:7` (healthcheck `redis-cli ping`, port 6379). Tambahkan script root: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `db:generate`, `db:migrate`, `db:migrate:deploy`, `db:seed`, `db:studio` yang memanggil workspace terkait. Tulis bagian "Development Setup" singkat di `README.md` (prasyarat dan langkah 1–5 dari Tech Spec).
 
 **Kriteria selesai:**
-- [ ] `docker compose up -d` membuat kedua container berstatus sehat.
-- [ ] `docker compose down` mempertahankan volume; `docker compose down -v` untuk reset.
-- [ ] Semua script root dapat dipanggil.
+- [x] `docker compose up -d` membuat kedua container berstatus sehat.
+- [x] `docker compose down` mempertahankan volume; `docker compose down -v` untuk reset.
+- [x] Semua script root dapat dipanggil.
 
 ### T-06 — `packages/db`: Prisma 7 setup (`prisma.config.ts`, `adapter-pg`, `prisma-client`)
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-05
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -134,15 +134,15 @@
 **Deskripsi:** Buat paket `@autoposter/db`: install `prisma` 7.x, `@prisma/client` 7.x, `@prisma/adapter-pg`, `pg`, `tsx`. Generator di `schema.prisma`: `provider = "prisma-client"` dengan `output = "../src/generated/prisma"` (import `PrismaClient` dari generated client). `prisma.config.ts` memakai `defineConfig` berisi path schema, folder migrations, dan datasource URL dari env (`DATABASE_URL`). `src/client.ts` membuat singleton `PrismaClient` dengan `PrismaPg` adapter; sediakan factory `createPrismaClient({ max })` dengan default web 10 koneksi dan worker 5 koneksi. Script: `generate`, `migrate`, `migrate:deploy`, `studio`, `seed`.
 
 **Kriteria selesai:**
-- [ ] `pnpm --filter @autoposter/db generate` menghasilkan client di `src/generated/prisma`.
-- [ ] `createPrismaClient` dapat dipakai dari web dan worker; hot reload dev tidak membuat koneksi berlipat.
-- [ ] `DATABASE_URL` diambil dari env tervalidasi, tidak di-hardcode.
+- [x] `pnpm --filter @autoposter/db generate` menghasilkan client di `src/generated/prisma`.
+- [x] `createPrismaClient` dapat dipakai dari web dan worker; hot reload dev tidak membuat koneksi berlipat.
+- [x] `DATABASE_URL` diambil dari env tervalidasi, tidak di-hardcode.
 
 ### T-07 — Skema Prisma: Better Auth + Workspace & Kolaborasi
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-06
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -151,15 +151,15 @@
 **Deskripsi:** Definisikan di `schema.prisma`: `User` (id, name, email unik, emailVerified, image, timezone default `Asia/Jakarta`, timestamps), `Session`, `Account`, `Verification` (field kompatibel Better Auth 1.x), `NotificationPreference` (`userId` PK + flag `emailOnPublishFailed`, `emailOnReconnect`, `emailOnApproval`, `emailOnInvite`, `emailOnProfileReminder`, `dailyDigest`), enum `WorkspaceRole` (`OWNER`, `ADMIN`, `EDITOR`, `APPROVER`), `Workspace` (`name`, `timezone`, `approvalRequired` default false, `deletedAt`), `WorkspaceMember` (unik `(workspaceId, userId)`), enum `InvitationStatus` (`PENDING`, `ACCEPTED`, `EXPIRED`, `REVOKED`), `WorkspaceInvitation` (`tokenHash` unik, `expiresAt`, `acceptedAt`), `AuditLog` (`metadata` JSONB, `ipHash`). Gunakan `@@map` snake_case, `@db.Timestamptz(3)` untuk kolom waktu, dan UUID untuk ID bisnis.
 
 **Kriteria selesai:**
-- [ ] `prisma validate` dan `prisma format` sukses.
-- [ ] Relasi, unique constraint, dan `onDelete` sesuai Bagian 2 Tech Spec.
-- [ ] Field yang dibutuhkan Better Auth tersedia (mis. password di `Account`, `expiresAt` di `Verification`).
+- [x] `prisma validate` dan `prisma format` sukses.
+- [x] Relasi, unique constraint, dan `onDelete` sesuai Bagian 2 Tech Spec.
+- [x] Field yang dibutuhkan Better Auth tersedia (mis. password di `Account`, `expiresAt` di `Verification`).
 
 ### T-08 — Skema Prisma: Meta, Konten & AI, Penjadwalan, Notifikasi
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-07
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -168,15 +168,15 @@
 **Deskripsi:** Lanjutkan schema dengan 11 entitas tersisa: `MetaAccount` (enum `MetaAccountStatus` `CONNECTED/NEEDS_RECONNECT/REVOKED`, kolom token terenkripsi + `tokenKeyVersion`, unik `(workspaceId, fbUserId)`), `FacebookPage` (`fbPageId` unik global, `tasks` JSONB, token terenkripsi, enum `FacebookPageStatus` `CONNECTED/NEEDS_RECONNECT/DISABLED`), `Content` (enum `ContentKind` `PAGE_POST/PROFILE_POST`, `ContentTone` `CASUAL/FORMAL/PROMO`, `ContentStatus` 10 nilai, `approvedById`, `approvedAt`, `deletedAt`), `ContentMedia` (enum `MediaKind`, `MediaStatus`), `ContentVersion` (unik `(contentId, versionNo)`), `ContentApproval` (enum `ApprovalDecision`), `AiGeneration` (status, `quotaDate` bertipe date), `ProfileReminder` (enum channel & status; unik `contentId`), `PageSchedule` (enum status 6 nilai; unik `(contentId, pageId)`; `uncertain`, `autoRetryCount`, `attemptCount`, `nextAttemptAt`, `processingStartedAt`, `externalPostId`, `permalinkUrl`, field error), `PublishAttempt` (enum trigger & outcome; unik `(scheduleId, attemptNo)`), `Notification` (enum `NotificationType` 7 nilai, `readAt`). Tambahkan index non-raw sesuai tabel Index Strategy Bagian 2.
 
 **Kriteria selesai:**
-- [ ] Seluruh 20 entitas dari Tech Spec tersedia dan `prisma validate` sukses.
-- [ ] Unique constraint serta aturan cascade/SetNull sesuai Bagian 2.
-- [ ] Index dasar (selain partial/BRIN) sudah didefinisikan di schema.
+- [x] Seluruh 20 entitas dari Tech Spec tersedia dan `prisma validate` sukses.
+- [x] Unique constraint serta aturan cascade/SetNull sesuai Bagian 2.
+- [x] Index dasar (selain partial/BRIN) sudah didefinisikan di schema.
 
 ### T-09 — Migrasi awal + raw SQL index parsial/BRIN + seed
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-08
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -185,15 +185,15 @@
 **Deskripsi:** Buat migrasi awal (`prisma migrate dev --name init`), lalu tambahkan migrasi terpisah berisi raw SQL: unique partial index `workspace_invitations (workspace_id, email) WHERE status = 'PENDING'`, partial index `page_schedules (scheduled_for) WHERE status IN ('SCHEDULED', 'HELD')`, dan BRIN index `audit_logs USING brin (created_at)`. Tulis `src/seed.ts` yang idempoten (khusus dev) berisi user demo, workspace, meta account dummy, halaman dummy, serta beberapa konten/jadwal dengan status berbeda; jangan memakai token asli.
 
 **Kriteria selesai:**
-- [ ] `pnpm db:migrate` dan `pnpm db:migrate:deploy` sukses dari database kosong.
-- [ ] Inspeksi `pg_indexes` menunjukkan partial index dan BRIN index ada.
-- [ ] `pnpm db:seed` idempoten (dijalankan dua kali tidak menduplikasi data).
+- [x] `pnpm db:migrate` dan `pnpm db:migrate:deploy` sukses dari database kosong.
+- [x] Inspeksi `pg_indexes` menunjukkan partial index dan BRIN index ada.
+- [x] `pnpm db:seed` idempoten (dijalankan dua kali tidak menduplikasi data).
 
 ### T-10 — `packages/core`: AppError, kode error & format respons standar
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-01
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -202,15 +202,15 @@
 **Deskripsi:** Buat `@autoposter/core` bagian error: kelas `AppError` (`code`, `message`, `httpStatus`, `details`), registry konstanta kode error untuk seluruh aturan bisnis (contoh: `SCHEDULE_TOO_SOON`, `SCHEDULE_NOT_EDITABLE`, `PAGE_ALREADY_CONNECTED`, `PAGE_LIMIT_REACHED`, `META_ACCOUNT_LIMIT_REACHED`, `EMAIL_NOT_VERIFIED`, `AI_QUOTA_EXCEEDED`, `APPROVAL_REQUIRED`, `NO_ELIGIBLE_APPROVER`, `APPROVAL_NEEDS_TWO_MEMBERS`, `TRANSFER_OWNERSHIP_REQUIRED`, `UNCERTAIN_CONFIRMATION_REQUIRED`, `PAGE_NEEDS_RECONNECT`, `RATE_LIMITED`), mapping HTTP 400/401/403/404/409/422/429/502, helper `toErrorResponse(err, correlationId)` → `{ error: { code, message, correlationId } }`, helper Server Action `{ ok: true, data } | { ok: false, error }`, dan generator `correlationId` (prefix `req_` untuk request, `job_` untuk job).
 
 **Kriteria selesai:**
-- [ ] Unit test: setiap `AppError` menghasilkan status dan body sesuai format standar.
-- [ ] Error tak dikenal menjadi 500 dengan pesan generik; detail hanya di log.
-- [ ] Semua kode error terdokumentasi di satu tempat dan dipakai lintas paket.
+- [x] Unit test: setiap `AppError` menghasilkan status dan body sesuai format standar.
+- [x] Error tak dikenal menjadi 500 dengan pesan generik; detail hanya di log.
+- [x] Semua kode error terdokumentasi di satu tempat dan dipakai lintas paket.
 
 ### T-11 — `packages/core`: crypto (AES-256-GCM, HMAC, hash)
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -219,15 +219,15 @@
 **Deskripsi:** Implementasi `encryptToken(plain)` → `{ ciphertext, iv, authTag, keyVersion }` dengan AES-256-GCM (IV acak 12 byte); `decryptToken()` memakai key aktif dan fallback ke `TOKEN_ENCRYPTION_KEY_PREVIOUS` untuk rotasi. Buat `signOAuthState({ workspaceId, userId, nonce, exp })` / `verifyOAuthState()` dengan HMAC-SHA256 (perbandingan timing-safe, tolak state kedaluwarsa > 10 menit). Buat `hashIp(ip)` dan `hashToken(token)` dengan HMAC-SHA256 untuk audit/undangan, serta `safeEqual`.
 
 **Kriteria selesai:**
-- [ ] Unit test: roundtrip enkripsi/dekripsi, modifikasi ciphertext/tag ditolak, token dengan kunci lama tetap bisa didekripsi saat rotasi.
-- [ ] State OAuth kedaluwarsa atau signature diubah ditolak.
-- [ ] Tidak ada secret yang di-log.
+- [x] Unit test: roundtrip enkripsi/dekripsi, modifikasi ciphertext/tag ditolak, token dengan kunci lama tetap bisa didekripsi saat rotasi.
+- [x] State OAuth kedaluwarsa atau signature diubah ditolak.
+- [x] Tidak ada secret yang di-log.
 
 ### T-12 — `packages/core`: rate limiter Redis (Lua atomic)
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-05
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -236,15 +236,15 @@
 **Deskripsi:** Buat `createRateLimiter(redis)` dengan skrip Lua atomik (INCR + PEXPIRE / sliding window) untuk fixed window dan blokir. Policy: login gagal 5/15 menit per `email+ip` (blokir 15 menit), forgot password 3/15 menit per email dan 10/jam per IP, AI captions 5/menit per user, presign upload 60/jam per user, API umum 120/menit per user/IP. Helper `enforceRateLimit(key, policy)` melempar `AppError(RATE_LIMITED, 429)` dengan `retryAfterSeconds`; helper untuk menulis header `Retry-After`.
 
 **Kriteria selesai:**
-- [ ] Integration test dengan Redis lokal: setelah 5 percobaan gagal, percobaan berikutnya ditolak 429; setelah masa blokir berakhir diizinkan lagi.
-- [ ] Atomik saat dipanggil paralel.
-- [ ] Setiap key memiliki TTL (tidak bocor).
+- [x] Integration test dengan Redis lokal: setelah 5 percobaan gagal, percobaan berikutnya ditolak 429; setelah masa blokir berakhir diizinkan lagi.
+- [x] Atomik saat dipanggil paralel.
+- [x] Setiap key memiliki TTL (tidak bocor).
 
 ### T-13 — `packages/core`: konstanta domain & Zod schema bersama
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-01
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -253,15 +253,15 @@
 **Deskripsi:** Ekspor konstanta kuota & waktu V1: maks 3 akun Meta aktif, 5 Halaman aktif, 5 kursi (anggota + undangan PENDING), 30 AI sukses/hari/workspace, maks 5 Halaman per jadwal, 5 versi terakhir, jadwal Halaman ≥ now + 10 menit, pengingat profil ≥ now + 1 menit, toleransi 60 menit, backoff `[1, 5, 15]` menit (maks 3 retry), `PROCESSING` macet 5 menit, reset password 30 menit, state OAuth 10 menit, presigned URL 10 menit, undangan 7 hari, MIME & ukuran media yang diizinkan, batas panjang caption. Buat Zod schema: UUID, timezone IANA (default `Asia/Jakarta`), datetime ISO dengan offset minimum, cursor pagination (default 20, maks 50), rentang kalender maks 62 hari, tone/kind/role. Tambahkan fungsi policy murni di `schedule-policy.ts` (`validateScheduleTime`, perhitungan kuota) tanpa akses DB.
 
 **Kriteria selesai:**
-- [ ] Unit test: jadwal now+9 menit ditolak, now+10 menit diterima; rentang kalender 63 hari ditolak; timezone tidak valid ditolak.
-- [ ] Tidak ada magic number kuota yang tersebar di luar `constants.ts`.
-- [ ] Semua schema dapat diimpor dari web dan worker.
+- [x] Unit test: jadwal now+9 menit ditolak, now+10 menit diterima; rentang kalender 63 hari ditolak; timezone tidak valid ditolak.
+- [x] Tidak ada magic number kuota yang tersebar di luar `constants.ts`.
+- [x] Semua schema dapat diimpor dari web dan worker.
 
 ### T-14 — `packages/queue`: koneksi Redis, queues, job types & job schedulers
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-05
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -270,15 +270,15 @@
 **Deskripsi:** Buat `@autoposter/queue`: koneksi BullMQ (`maxRetriesPerRequest: null`), queue `publish-page`, `profile-reminder`, `email`, dan `maintenance`; tipe payload + skema Zod (`PublishPageJob { scheduleId, scheduledFor }`, `ProfileReminderJob { reminderId, phase }`, `EmailJob`, `MaintenanceJob`); helper `publishJobId(scheduleId, scheduledForMs)` = `publish:{scheduleId}:{scheduledForMs}`, `enqueuePublish`, `removePublishJob`, `enqueueProfileReminder`, `enqueueEmail`, `getQueue`, `closeQueues`. Default: `attempts: 1` untuk `publish-page`; `removeOnComplete`/`removeOnFail` dengan batas count & age. Daftarkan job scheduler dengan `upsertJobScheduler` (ID scheduler tetap, aman untuk banyak replika worker): `reconcile-due-schedules` tiap 60.000 ms, `check-meta-connections` tiap 6 jam, `cleanup-deleted-media` tiap 1 jam, `daily-digest` tiap 1 jam, `purge-expired-logs` harian (cron).
 
 **Kriteria selesai:**
-- [ ] Integration test dengan Redis lokal: delayed job ter-enqueue dan dedupe dengan `jobId` yang sama; `removePublishJob` menghapus delayed job.
-- [ ] Memanggil `ensureJobSchedulers()` dua kali tidak menggandakan jadwal logis.
-- [ ] Payload tervalidasi Zod sebelum enqueue.
+- [x] Integration test dengan Redis lokal: delayed job ter-enqueue dan dedupe dengan `jobId` yang sama; `removePublishJob` menghapus delayed job.
+- [x] Memanggil `ensureJobSchedulers()` dua kali tidak menggandakan jadwal logis.
+- [x] Payload tervalidasi Zod sebelum enqueue.
 
 ### T-15 — CI GitHub Actions + Vitest/Playwright base
 
 - **Modul:** M1 — Setup Project & Fondasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-03, T-14
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -287,9 +287,9 @@
 **Deskripsi:** Buat workflow `.github/workflows/ci.yml` yang dipicu push dan PR: Node 24 + pnpm (cache), langkah `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm build`. Setup Vitest (konfigurasi per paket/aplikasi; environment node untuk core/worker) dan konfigurasi dasar Playwright (`playwright.config.ts`, folder `apps/web/e2e`) agar siap dipakai di T-66. Dokumentasikan branch protection: CI wajib hijau sebelum merge ke `main`/`develop`.
 
 **Kriteria selesai:**
-- [ ] CI hijau untuk commit awal: lint, typecheck, test, build web & worker.
-- [ ] `pnpm test` menjalankan seluruh unit test Vitest; `pnpm build` membangun web dan worker.
-- [ ] Kegagalan typecheck/test menghentikan workflow.
+- [x] CI hijau untuk commit awal: lint, typecheck, test, build web & worker.
+- [x] `pnpm test` menjalankan seluruh unit test Vitest; `pnpm build` membangun web dan worker.
+- [x] Kegagalan typecheck/test menghentikan workflow.
 
 ---
 

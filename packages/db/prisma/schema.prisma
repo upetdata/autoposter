@@ -1,0 +1,592 @@
+// AutoPoster FB — skema database (Prisma 7, PostgreSQL 17)
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Enums ────────────────────────────────────────────────────────────
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  EDITOR
+  APPROVER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum MetaAccountStatus {
+  CONNECTED
+  NEEDS_RECONNECT
+  REVOKED
+}
+
+enum FacebookPageStatus {
+  CONNECTED
+  NEEDS_RECONNECT
+  DISABLED
+}
+
+enum ContentKind {
+  PAGE_POST
+  PROFILE_POST
+}
+
+enum ContentTone {
+  CASUAL
+  FORMAL
+  PROMO
+}
+
+enum ContentStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SCHEDULED
+  PROCESSING
+  PUBLISHED
+  PARTIALLY_PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum MediaStatus {
+  UPLOADING
+  READY
+  FAILED
+  PENDING_DELETE
+}
+
+enum ContentChangeSource {
+  USER
+  AI
+  SYSTEM
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+enum AiGenerationStatus {
+  SUCCESS
+  FAILED
+}
+
+enum ProfileReminderChannel {
+  IN_APP
+  EMAIL
+  BOTH
+}
+
+enum ProfileReminderStatus {
+  SCHEDULED
+  REMINDED
+  POSTED
+  CANCELLED
+}
+
+enum PageScheduleStatus {
+  SCHEDULED
+  HELD
+  PROCESSING
+  PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+enum PublishAttemptTrigger {
+  AUTO
+  RETRY
+  MANUAL
+}
+
+enum PublishAttemptOutcome {
+  SUCCESS
+  RETRYABLE_ERROR
+  PERMANENT_ERROR
+  UNCERTAIN
+}
+
+enum NotificationType {
+  PUBLISH_SUCCESS
+  PUBLISH_FAILED
+  NEEDS_RECONNECT
+  APPROVAL_REQUESTED
+  APPROVAL_DECIDED
+  WORKSPACE_INVITE
+  PROFILE_REMINDER
+}
+
+// ── 1. Autentikasi ───────────────────────────────────────────────────
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  timezone      String   @default("Asia/Jakarta")
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  sessions               Session[]
+  accounts               Account[]
+  notificationPreference NotificationPreference?
+  memberships            WorkspaceMember[]
+  invitationsInvited     WorkspaceInvitation[]   @relation("WorkspaceInvitationInviter")
+  auditLogs              AuditLog[]              @relation("AuditLogActor")
+  metaAccountsConnected  MetaAccount[]           @relation("MetaAccountConnectedBy")
+  contentsAuthored       Content[]               @relation("ContentAuthor")
+  contentsApproved       Content[]               @relation("ContentApprover")
+  contentVersionsChanged ContentVersion[]        @relation("ContentVersionChangedBy")
+  approvalsRequested     ContentApproval[]       @relation("ContentApprovalRequester")
+  approvalsReviewed      ContentApproval[]       @relation("ContentApprovalReviewer")
+  aiGenerations          AiGeneration[]          @relation("AiGenerationRequester")
+  schedulesCreated       PageSchedule[]          @relation("PageScheduleCreatedBy")
+  notifications          Notification[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @db.Uuid
+  providerId            String
+  accountId             String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model NotificationPreference {
+  userId                 String   @id @db.Uuid
+  emailOnPublishFailed   Boolean  @default(true)
+  emailOnReconnect       Boolean  @default(true)
+  emailOnApproval        Boolean  @default(true)
+  emailOnInvite          Boolean  @default(true)
+  emailOnProfileReminder Boolean  @default(true)
+  dailyDigest            Boolean  @default(false)
+  updatedAt              DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+// ── 2. Workspace & Kolaborasi ────────────────────────────────────────
+
+model Workspace {
+  id               String    @id @default(uuid()) @db.Uuid
+  name             String
+  timezone         String    @default("Asia/Jakarta")
+  approvalRequired Boolean   @default(false)
+  deletedAt        DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  members       WorkspaceMember[]
+  invitations   WorkspaceInvitation[]
+  auditLogs     AuditLog[]
+  metaAccounts  MetaAccount[]
+  facebookPages FacebookPage[]
+  contents      Content[]
+  media         ContentMedia[]
+  approvals     ContentApproval[]
+  aiGenerations AiGeneration[]
+  reminders     ProfileReminder[]
+  schedules     PageSchedule[]
+  attempts      PublishAttempt[]
+  notifications Notification[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String        @id @default(uuid()) @db.Uuid
+  workspaceId String        @db.Uuid
+  userId      String        @db.Uuid
+  role        WorkspaceRole
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model WorkspaceInvitation {
+  id          String           @id @default(uuid()) @db.Uuid
+  workspaceId String           @db.Uuid
+  email       String
+  role        WorkspaceRole
+  tokenHash   String           @unique
+  status      InvitationStatus @default(PENDING)
+  invitedById String?          @db.Uuid
+  expiresAt   DateTime         @db.Timestamptz(3)
+  acceptedAt  DateTime?        @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User?     @relation("WorkspaceInvitationInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+  @@map("workspace_invitations")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  ipHash      String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor     User?     @relation("AuditLogActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@index([createdAt], type: Brin, map: "audit_logs_created_at_brin_idx")
+  @@map("audit_logs")
+}
+
+// ── 3. Integrasi Meta ────────────────────────────────────────────────
+
+model MetaAccount {
+  id                  String            @id @default(uuid()) @db.Uuid
+  workspaceId         String            @db.Uuid
+  fbUserId            String
+  fbUserName          String
+  userTokenCiphertext String
+  userTokenIv         String
+  userTokenTag        String
+  tokenKeyVersion     Int               @default(1)
+  tokenExpiresAt      DateTime?         @db.Timestamptz(3)
+  status              MetaAccountStatus @default(CONNECTED)
+  connectedById       String?           @db.Uuid
+  lastCheckedAt       DateTime?         @db.Timestamptz(3)
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @db.Timestamptz(3)
+
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectedBy User?          @relation("MetaAccountConnectedBy", fields: [connectedById], references: [id], onDelete: SetNull)
+  pages       FacebookPage[]
+
+  @@unique([workspaceId, fbUserId])
+  @@index([workspaceId, status])
+  @@map("meta_accounts")
+}
+
+model FacebookPage {
+  id                  String             @id @default(uuid()) @db.Uuid
+  workspaceId         String             @db.Uuid
+  metaAccountId       String             @db.Uuid
+  fbPageId            String             @unique
+  name                String
+  pictureUrl          String?
+  tasks               Json               @default("[]")
+  pageTokenCiphertext String
+  pageTokenIv         String
+  pageTokenTag        String
+  tokenKeyVersion     Int                @default(1)
+  status              FacebookPageStatus @default(CONNECTED)
+  lastSyncedAt        DateTime?          @db.Timestamptz(3)
+  connectedAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime           @updatedAt @db.Timestamptz(3)
+
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  metaAccount MetaAccount    @relation(fields: [metaAccountId], references: [id], onDelete: Cascade)
+  schedules   PageSchedule[]
+
+  @@index([workspaceId, status])
+  @@index([metaAccountId])
+  @@map("facebook_pages")
+}
+
+// ── 4. Konten & AI ───────────────────────────────────────────────────
+
+model Content {
+  id           String        @id @default(uuid()) @db.Uuid
+  workspaceId  String        @db.Uuid
+  authorId     String?       @db.Uuid
+  kind         ContentKind
+  title        String
+  brief        String?
+  caption      String?
+  tone         ContentTone   @default(CASUAL)
+  status       ContentStatus @default(DRAFT)
+  version      Int           @default(1)
+  submittedAt  DateTime?     @db.Timestamptz(3)
+  approvedById String?       @db.Uuid
+  approvedAt   DateTime?     @db.Timestamptz(3)
+  deletedAt    DateTime?     @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  workspace     Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  author        User?             @relation("ContentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  approvedBy    User?             @relation("ContentApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  media         ContentMedia[]
+  versions      ContentVersion[]
+  approvals     ContentApproval[]
+  aiGenerations AiGeneration[]
+  reminder      ProfileReminder?
+  schedules     PageSchedule[]
+
+  @@index([workspaceId, status, updatedAt(sort: Desc)])
+  @@index([workspaceId, kind, createdAt(sort: Desc)])
+  @@index([workspaceId, authorId])
+  @@map("contents")
+}
+
+model ContentMedia {
+  id               String      @id @default(uuid()) @db.Uuid
+  contentId        String      @db.Uuid
+  workspaceId      String      @db.Uuid
+  kind             MediaKind
+  storageKey       String      @unique
+  originalFilename String
+  mimeType         String
+  sizeBytes        Int
+  width            Int?
+  height           Int?
+  durationSeconds  Int?
+  sortOrder        Int         @default(0)
+  status           MediaStatus @default(UPLOADING)
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+
+  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([contentId, sortOrder])
+  @@index([workspaceId, status])
+  @@map("content_media")
+}
+
+model ContentVersion {
+  id            String              @id @default(uuid()) @db.Uuid
+  contentId     String              @db.Uuid
+  versionNo     Int
+  caption       String?
+  mediaSnapshot Json?
+  changeSource  ContentChangeSource @default(USER)
+  changedById   String?             @db.Uuid
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  changedBy User?   @relation("ContentVersionChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@unique([contentId, versionNo])
+  @@map("content_versions")
+}
+
+model ContentApproval {
+  id            String           @id @default(uuid()) @db.Uuid
+  contentId     String           @db.Uuid
+  workspaceId   String           @db.Uuid
+  requestedById String?          @db.Uuid
+  requestedAt   DateTime         @default(now()) @db.Timestamptz(3)
+  reviewerId    String?          @db.Uuid
+  decision      ApprovalDecision
+  note          String?
+  decidedAt     DateTime         @db.Timestamptz(3)
+
+  content     Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  requestedBy User?     @relation("ContentApprovalRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  reviewer    User?     @relation("ContentApprovalReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([contentId, requestedAt(sort: Desc)])
+  @@index([workspaceId, reviewerId])
+  @@map("content_approvals")
+}
+
+model AiGeneration {
+  id               String             @id @default(uuid()) @db.Uuid
+  workspaceId      String             @db.Uuid
+  contentId        String?            @db.Uuid
+  requestedById    String?            @db.Uuid
+  tone             ContentTone
+  model            String
+  promptTokens     Int?
+  completionTokens Int?
+  status           AiGenerationStatus
+  quotaDate        DateTime           @db.Date
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content     Content?  @relation(fields: [contentId], references: [id], onDelete: SetNull)
+  requestedBy User?     @relation("AiGenerationRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, quotaDate, status])
+  @@map("ai_generations")
+}
+
+model ProfileReminder {
+  id           String                 @id @default(uuid()) @db.Uuid
+  contentId    String                 @unique @db.Uuid
+  workspaceId  String                 @db.Uuid
+  remindAt     DateTime               @db.Timestamptz(3)
+  channel      ProfileReminderChannel @default(IN_APP)
+  status       ProfileReminderStatus  @default(SCHEDULED)
+  firstSentAt  DateTime?              @db.Timestamptz(3)
+  secondSentAt DateTime?              @db.Timestamptz(3)
+  postedAt     DateTime?              @db.Timestamptz(3)
+  updatedAt    DateTime               @updatedAt @db.Timestamptz(3)
+
+  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([status, remindAt])
+  @@index([workspaceId, status])
+  @@map("profile_reminders")
+}
+
+// ── 5. Penjadwalan & Publikasi ───────────────────────────────────────
+
+model PageSchedule {
+  id                   String             @id @default(uuid()) @db.Uuid
+  workspaceId          String             @db.Uuid
+  contentId            String             @db.Uuid
+  pageId               String             @db.Uuid
+  scheduledFor         DateTime           @db.Timestamptz(3)
+  status               PageScheduleStatus @default(SCHEDULED)
+  autoRetryCount       Int                @default(0)
+  attemptCount         Int                @default(0)
+  nextAttemptAt        DateTime?          @db.Timestamptz(3)
+  processingStartedAt  DateTime?          @db.Timestamptz(3)
+  externalPostId       String?
+  permalinkUrl         String?
+  publishedAt          DateTime?          @db.Timestamptz(3)
+  lastErrorCode        String?
+  lastErrorMessage     String?
+  lastErrorUserMessage String?
+  uncertain            Boolean            @default(false)
+  cancelledAt          DateTime?          @db.Timestamptz(3)
+  createdById          String?            @db.Uuid
+  createdAt            DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime           @updatedAt @db.Timestamptz(3)
+
+  workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  content   Content          @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  page      FacebookPage     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdBy User?            @relation("PageScheduleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  attempts  PublishAttempt[]
+
+  @@unique([contentId, pageId])
+  @@index([status, scheduledFor])
+  @@index([status, nextAttemptAt])
+  @@index([workspaceId, scheduledFor])
+  @@index([pageId, status])
+  @@map("page_schedules")
+}
+
+model PublishAttempt {
+  id             String                 @id @default(uuid()) @db.Uuid
+  scheduleId     String                 @db.Uuid
+  workspaceId    String                 @db.Uuid
+  attemptNo      Int
+  trigger        PublishAttemptTrigger
+  startedAt      DateTime               @db.Timestamptz(3)
+  finishedAt     DateTime?              @db.Timestamptz(3)
+  outcome        PublishAttemptOutcome?
+  httpStatus     Int?
+  errorCode      String?
+  errorMessage   String?
+  externalPostId String?
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+
+  schedule  PageSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, attemptNo])
+  @@index([scheduleId, startedAt(sort: Desc)])
+  @@index([outcome, createdAt])
+  @@map("publish_attempts")
+}
+
+// ── 6. Notifikasi ────────────────────────────────────────────────────
+
+model Notification {
+  id          String           @id @default(uuid()) @db.Uuid
+  workspaceId String           @db.Uuid
+  userId      String           @db.Uuid
+  type        NotificationType
+  title       String
+  body        String
+  link        String?
+  metadata    Json?
+  readAt      DateTime?        @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
