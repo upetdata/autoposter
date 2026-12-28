@@ -137,6 +137,23 @@ describe("hash & safeEqual", () => {
     expect(hashIp("203.0.113.11", { secret: "audit-secret-1234567890" })).not.toBe(hashed);
   });
 
+  it("hashIp mengabaikan AUDIT_HASH_SECRET kosong dan fallback ke TOKEN_ENCRYPTION_KEY", () => {
+    const previousAudit = process.env.AUDIT_HASH_SECRET;
+    const previousToken = process.env.TOKEN_ENCRYPTION_KEY;
+    process.env.AUDIT_HASH_SECRET = "";
+    process.env.TOKEN_ENCRYPTION_KEY = "token-key-fallback-1234567890";
+    try {
+      expect(hashIp("203.0.113.10")).toBe(
+        hashIp("203.0.113.10", { secret: "token-key-fallback-1234567890" }),
+      );
+    } finally {
+      if (previousAudit === undefined) delete process.env.AUDIT_HASH_SECRET;
+      else process.env.AUDIT_HASH_SECRET = previousAudit;
+      if (previousToken === undefined) delete process.env.TOKEN_ENCRYPTION_KEY;
+      else process.env.TOKEN_ENCRYPTION_KEY = previousToken;
+    }
+  });
+
   it("hashToken deterministik & berbeda untuk token berbeda", () => {
     const secret = "token-secret-1234567890";
     expect(hashToken("abc", { secret })).toBe(hashToken("abc", { secret }));
