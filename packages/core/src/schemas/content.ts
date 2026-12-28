@@ -46,6 +46,11 @@ export const saveMediaOrderSchema = z.object({
   mediaIds: uniqueMediaIdsSchema,
 });
 
+export const deleteContentSchema = z.object({
+  contentId: uuidSchema,
+});
+
 export type CaptionSource = z.infer<typeof captionSourceSchema>;
+export type DeleteContentInput = z.input<typeof deleteContentSchema>;
 export type SaveContentDraftInput = z.input<typeof saveContentDraftSchema>;
 export type SaveMediaOrderInput = z.input<typeof saveMediaOrderSchema>;
