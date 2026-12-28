@@ -530,7 +530,7 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-17, T-21, T-25
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -539,10 +539,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 **Deskripsi:** Layout dashboard: sidebar navigasi (Dashboard, Konten, Kalender, Halaman, Persetujuan [hanya Owner/Admin/Approver], Tim, Notifikasi, Pengaturan), topbar berisi nama workspace, menu user (profil, logout), dan banner verifikasi email; guard `requireWorkspaceMember()` di layout/query. Halaman `/dashboard` sebagai Server Component dengan query paralel (`Promise.all`): 5 jadwal terdekat, ringkasan publikasi 7 hari terakhir (berhasil/gagal), status koneksi Meta & Halaman (ada yang `NEEDS_RECONNECT`?), jumlah approval tertunda (bila berperan reviewer), dan checklist onboarding (hubungkan Meta → pilih Halaman → buat konten → jadwalkan) dengan progres. Panel yang datanya belum tersedia (modul berikutnya) tampil sebagai empty state, bukan error. Gunakan `Suspense` + skeleton untuk panel yang lambat.
 
 **Kriteria selesai:**
-- [ ] Hanya user login yang dapat mengakses; user tanpa keanggotaan diarahkan/ditolak.
-- [ ] Menu role-aware; memuat workspace aktif dan logout berfungsi.
-- [ ] Query dijalankan paralel (tidak waterfall) dan semua panel punya empty/error state.
-- [ ] Slot notifikasi di topbar siap dipasang komponen dari T-28.
+- [x] Hanya user login yang dapat mengakses; user tanpa keanggotaan diarahkan/ditolak.
+- [x] Menu role-aware; memuat workspace aktif dan logout berfungsi.
+- [x] Query dijalankan paralel (tidak waterfall) dan semua panel punya empty/error state.
+- [x] Slot notifikasi di topbar siap dipasang komponen dari T-28.
 
 ### T-28 — UI `/notifications` + badge polling TanStack Query
 
