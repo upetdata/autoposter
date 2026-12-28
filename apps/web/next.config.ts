@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     "@autoposter/db",
     "@autoposter/meta",
     "@autoposter/queue",
+    "@autoposter/storage",
   ],
   // Jangan generate file AGENTS.md otomatis saat next dev/build.
   agentRules: false,

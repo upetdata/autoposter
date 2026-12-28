@@ -778,7 +778,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-13, T-21, T-38
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -789,10 +789,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - `POST /api/uploads/[mediaId]/complete`: `requireWorkspaceMember(["OWNER","ADMIN","EDITOR"])`; pastikan media milik workspace; panggil `headObject(storageKey)` dan cocokkan `contentLength` dengan `sizeBytes` tercatat; bila objek tidak ada/ukuran tidak cocok → set `FAILED`, balas 422 dengan pesan jelas. Bila cocok: isi `width`/`height` untuk gambar (mis. `image-size`) dan `durationSeconds` untuk video bila tersedia (opsional; `null` bila tidak bisa dibaca), ubah status ke `READY`, kembalikan `{ media: { id, status: "READY", urlPreview } }` (`urlPreview` = signed GET berumur pendek). Idempoten: pemanggilan ulang untuk media `READY` mengembalikan respons yang sama.
 
 **Kriteria selesai:**
-- [ ] MIME/ukuran tidak diizinkan ditolak (400/422) tanpa membuat baris media.
-- [ ] Presigned URL berlaku 10 menit; browser dapat `PUT` langsung ke R2 tanpa melalui server.
-- [ ] `complete` tanpa objek di R2 atau ukuran tidak cocok tidak pernah menjadi `READY`.
-- [ ] Complete kedua idempoten; user workspace lain mendapat 404; rate limit presign mengembalikan 429 + `Retry-After`.
+- [x] MIME/ukuran tidak diizinkan ditolak (400/422) tanpa membuat baris media.
+- [x] Presigned URL berlaku 10 menit; browser dapat `PUT` langsung ke R2 tanpa melalui server.
+- [x] `complete` tanpa objek di R2 atau ukuran tidak cocok tidak pernah menjadi `READY`.
+- [x] Complete kedua idempoten; user workspace lain mendapat 404; rate limit presign mengembalikan 429 + `Retry-After`.
 
 ### T-40 — Server Actions konten: `saveContentDraft`, `saveMediaOrder`, versi & aturan edit per status
 

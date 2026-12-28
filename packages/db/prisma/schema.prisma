@@ -405,7 +405,7 @@ model Content {
 
 model ContentMedia {
   id               String      @id @default(uuid()) @db.Uuid
-  contentId        String      @db.Uuid
+  contentId        String?     @db.Uuid
   workspaceId      String      @db.Uuid
   kind             MediaKind
   storageKey       String      @unique
@@ -419,7 +419,7 @@ model ContentMedia {
   status           MediaStatus @default(UPLOADING)
   createdAt        DateTime    @default(now()) @db.Timestamptz(3)
 
-  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  content   Content?  @relation(fields: [contentId], references: [id], onDelete: Cascade)
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@index([contentId, sortOrder])
