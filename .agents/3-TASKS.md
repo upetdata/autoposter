@@ -449,7 +449,7 @@ Tambahkan template email non-auth: undangan workspace, permintaan approval, kepu
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-11, T-13, T-21, T-22
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -464,9 +464,9 @@ Tambahkan template email non-auth: undangan workspace, permintaan approval, kepu
 - `removeMember({ memberId })` — Owner boleh mengeluarkan `ADMIN`/`EDITOR`/`APPROVER`; Admin hanya `EDITOR`/`APPROVER`; `OWNER` tidak bisa dikeluarkan; konten yang pengajuannya masih `PENDING_APPROVAL` tetap bisa diputuskan reviewer lain.
 
 **Kriteria selesai:**
-- [ ] Semua skenario di atas tercakup integration test (kuota 5 kursi, undangan ganda, token kedaluwarsa/dicabut/sudah dipakai, email tidak cocok, last-owner guard, batas hak Admin, transfer kepemilikan atomik).
-- [ ] Email undangan terkirim dan tautan `/invite/{token}` berfungsi.
-- [ ] Setiap aksi menulis `AuditLog` yang sesuai dan tidak menyimpan token mentah.
+- [x] Semua skenario di atas tercakup integration test (kuota 5 kursi, undangan ganda, token kedaluwarsa/dicabut/sudah dipakai, email tidak cocok, last-owner guard, batas hak Admin, transfer kepemilikan atomik).
+- [x] Email undangan terkirim dan tautan `/invite/{token}` berfungsi.
+- [x] Setiap aksi menulis `AuditLog` yang sesuai dan tidak menyimpan token mentah.
 
 ### T-24 — UI `/team` dan `/invite/[token]`
 
