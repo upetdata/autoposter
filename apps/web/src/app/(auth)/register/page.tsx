@@ -1,1 +1,5 @@
-export default function Page() { return <div className='p-8'><h1>register Placeholder</h1></div>; }
+import { RegisterForm } from "@/features/auth/register-form";
+
+export default function RegisterPage() {
+  return <RegisterForm />;
+}

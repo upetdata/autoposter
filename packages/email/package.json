@@ -1,0 +1,23 @@
+{
+  "name": "@autoposter/email",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@autoposter/config": "workspace:*",
+    "@autoposter/core": "workspace:*",
+    "resend": "6.51.2"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

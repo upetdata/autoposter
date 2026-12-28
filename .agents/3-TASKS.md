@@ -299,7 +299,7 @@
 
 - **Modul:** M2 — Autentikasi, Sesi & Akun
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-07, T-09, T-10, T-14
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -308,16 +308,16 @@
 **Deskripsi:** Konfigurasi `betterAuth()` di `apps/web/src/lib/auth.ts`: adapter Prisma (`prismaAdapter(db, { provider: "postgresql" })`); `emailAndPassword` aktif dengan `password.hash`/`password.verify` kustom memakai `@node-rs/argon2` (Argon2id; memoryCost 65536 KiB, timeCost 3, parallelism 4, outputLen 32) dan validasi password minimal 8 karakter (mengandung huruf & angka); sesi sliding 7 hari (`expiresIn` 7 hari, `updateAge` 24 jam) dengan batas absolut 30 hari dari `Session.createdAt`; `secondaryStorage` Redis (memakai koneksi Redis dari `@autoposter/queue` atau `ioredis`) untuk rate limit/state verifikasi; `trustedOrigins: [APP_URL]`; cookie `HttpOnly`, `Secure` di produksi, `SameSite=Lax`. Hook `databaseHooks.user.create.after` memanggil `provisionPersonalWorkspace(userId)`: membuat `Workspace` (nama default dari nama user, timezone `Asia/Jakarta`), `WorkspaceMember(OWNER)`, dan `NotificationPreference` default dalam satu transaksi. Hubungkan `sendVerificationEmail` dan `sendResetPassword` ke `@autoposter/email` (paket dibuat di T-18; sementara boleh stub yang mudah diganti).
 
 **Kriteria selesai:**
-- [ ] Integration test: registrasi membuat `User` + `Account` + `Workspace` + `WorkspaceMember(OWNER)` + `NotificationPreference`; password tersimpan sebagai hash Argon2id, bukan plaintext.
-- [ ] `workspace-provisioning.test.ts` lulus, termasuk rollback bila salah satu insert gagal.
-- [ ] Login sebelum verifikasi email tetap boleh, dengan `emailVerified = false`.
-- [ ] `pnpm typecheck` sukses dan tidak ada koneksi Prisma ganda saat hot reload.
+- [x] Integration test: registrasi membuat `User` + `Account` + `Workspace` + `WorkspaceMember(OWNER)` + `NotificationPreference`; password tersimpan sebagai hash Argon2id, bukan plaintext.
+- [x] `workspace-provisioning.test.ts` lulus, termasuk rollback bila salah satu insert gagal.
+- [x] Login sebelum verifikasi email tetap boleh, dengan `emailVerified = false`.
+- [x] `pnpm typecheck` sukses dan tidak ada koneksi Prisma ganda saat hot reload.
 
 ### T-17 — Route handler auth, auth client, `proxy.ts` & server guards
 
 - **Modul:** M2 — Autentikasi, Sesi & Akun
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-16, T-10
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -326,16 +326,16 @@
 **Deskripsi:** Pasang handler `toNextJsHandler(auth)` untuk `GET`/`POST` di `app/api/auth/[...all]/route.ts`. Buat `auth-client.ts` (`createAuthClient` Better Auth) untuk signUp/signIn/signOut/forgot/reset/useSession. Buat `apps/web/src/proxy.ts` sebagai optimistic auth guard: pengguna tanpa cookie sesi yang mengakses rute `(dashboard)` diarahkan ke `/login?next=...`; pengguna yang sudah login dan membuka halaman auth diarahkan ke `/dashboard`. `proxy.ts` tidak mengakses database. Validasi sesi sesungguhnya dilakukan di server lewat guard: `getSession()` (validasi sesi Better Auth + tolak sesi berumur absolut > 30 hari sejak `Session.createdAt`), `requireSession()`, `requireWorkspaceMember(role[])` (verifikasi keanggotaan & role dari DB, mengembalikan `{ session, membership, workspace, activeWorkspaceId }`), `requireVerifiedEmail()`. Semua guard melempar `AppError` (401/403) dan tidak mempercayai `workspaceId` dari input klien.
 
 **Kriteria selesai:**
-- [ ] `POST /api/auth/sign-up/email`, sign-in, sign-out, dan get-session merespons sesuai saat diuji lokal.
-- [ ] User belum login diarahkan ke `/login`; user login yang membuka `/login` diarahkan ke `/dashboard`.
-- [ ] Unit/integration test guard: non-anggota workspace ditolak 403, role tidak sesuai ditolak 403, sesi > 30 hari ditolak 401.
-- [ ] `proxy.ts` tidak mengimpor Prisma atau modul Node-only yang tidak kompatibel dengan runtime-nya.
+- [x] `POST /api/auth/sign-up/email`, sign-in, sign-out, dan get-session merespons sesuai saat diuji lokal.
+- [x] User belum login diarahkan ke `/login`; user login yang membuka `/login` diarahkan ke `/dashboard`.
+- [x] Unit/integration test guard: non-anggota workspace ditolak 403, role tidak sesuai ditolak 403, sesi > 30 hari ditolak 401.
+- [x] `proxy.ts` tidak mengimpor Prisma atau modul Node-only yang tidak kompatibel dengan runtime-nya.
 
 ### T-18 — `packages/email`: Resend client + template auth & alur verifikasi/reset password
 
 - **Modul:** M2 — Autentikasi, Sesi & Akun
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-16
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -344,17 +344,17 @@
 **Deskripsi:** Buat paket `@autoposter/email`: Resend SDK dengan `RESEND_API_KEY` dan `EMAIL_FROM`, helper `sendEmail({ to, subject, text, html, idempotencyKey })` yang meneruskan `idempotencyKey` ke Resend. Buat template HTML + fallback teks untuk verifikasi email, reset password, dan konfirmasi password berhasil diubah. Hubungkan ke Better Auth: `emailVerification` mengirim tautan verifikasi (callback `/verify-email`), reset password token berlaku 30 menit (`resetPasswordTokenExpiresIn: 1800`) dan sekali pakai. Endpoint lupa password selalu memberi respons generik ("Jika email terdaftar, tautan telah dikirim"). Setelah reset berhasil: cabut semua sesi lain milik user (hook/callback Better Auth), lalu kirim email konfirmasi.
 
 **Kriteria selesai:**
-- [ ] `sendEmail` mengirim dengan `idempotencyKey` berformat `<event-type>/<entity-id>` (mis. `verify-email/{userId}/{tokenId}`).
-- [ ] Email verifikasi dan reset terkirim saat diminta (diuji dengan Resend di-mock).
-- [ ] Respons lupa password identik untuk email terdaftar maupun tidak.
-- [ ] Setelah reset: password baru bisa login, sesi lain di perangkat lain dicabut, email konfirmasi terkirim; tautan > 30 menit atau sudah dipakai ditolak.
-- [ ] Semua template punya versi teks biasa.
+- [x] `sendEmail` mengirim dengan `idempotencyKey` berformat `<event-type>/<entity-id>` (mis. `verify-email/{userId}/{tokenId}`).
+- [x] Email verifikasi dan reset terkirim saat diminta (diuji dengan Resend di-mock).
+- [x] Respons lupa password identik untuk email terdaftar maupun tidak.
+- [x] Setelah reset: password baru bisa login, sesi lain di perangkat lain dicabut, email konfirmasi terkirim; tautan > 30 menit atau sudah dipakai ditolak.
+- [x] Semua template punya versi teks biasa.
 
 ### T-19 — Rate limit autentikasi (login & lupa password)
 
 - **Modul:** M2 — Autentikasi, Sesi & Akun
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-12, T-16
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -367,16 +367,16 @@
 Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better Auth yang memakai Redis; jangan memakai memori proses.
 
 **Kriteria selesai:**
-- [ ] Integration test: percobaan login gagal ke-6 diblokir 429 + `Retry-After`; setelah 15 menit bisa mencoba lagi.
-- [ ] Login sukses mereset hitungan kegagalan untuk `email+IP` tersebut.
-- [ ] Forgot password: permintaan ke-4 dalam 15 menit untuk email sama mendapat 429; respons tidak membedakan email terdaftar/tidak.
-- [ ] State tersimpan di Redis (dua instance web melihat hitungan yang sama).
+- [x] Integration test: percobaan login gagal ke-6 diblokir 429 + `Retry-After`; setelah 15 menit bisa mencoba lagi.
+- [x] Login sukses mereset hitungan kegagalan untuk `email+IP` tersebut.
+- [x] Forgot password: permintaan ke-4 dalam 15 menit untuk email sama mendapat 429; respons tidak membedakan email terdaftar/tidak.
+- [x] State tersimpan di Redis (dua instance web melihat hitungan yang sama).
 
 ### T-20 — UI halaman autentikasi + banner verifikasi email
 
 - **Modul:** M2 — Autentikasi, Sesi & Akun
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-17, T-18
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -391,10 +391,10 @@ Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better
 - Banner "Verifikasi email kamu" di layout dashboard untuk user `emailVerified=false` (tombol kirim ulang), menjelaskan bahwa koneksi Meta membutuhkan email terverifikasi.
 
 **Kriteria selesai:**
-- [ ] Alur register → verifikasi → login; login; lupa → reset → login; kirim ulang verifikasi berfungsi end-to-end di lokal dengan email di-mock.
-- [ ] Validasi RHF+Zod: email valid, password minimal 8 karakter dengan huruf & angka, konfirmasi password cocok.
-- [ ] Aksesibilitas dasar: label input, error terkait `aria-describedby`, fokus ke field error, tombol loading disabled.
-- [ ] Tidak ada password/token di console/log client.
+- [x] Alur register → verifikasi → login; login; lupa → reset → login; kirim ulang verifikasi berfungsi end-to-end di lokal dengan email di-mock.
+- [x] Validasi RHF+Zod: email valid, password minimal 8 karakter dengan huruf & angka, konfirmasi password cocok.
+- [x] Aksesibilitas dasar: label input, error terkait `aria-describedby`, fokus ke field error, tombol loading disabled.
+- [x] Tidak ada password/token di console/log client.
 
 ---
 
