@@ -4,11 +4,13 @@ import {
   AppError,
   actionError,
   actionOk,
+  deleteContentSchema,
   saveContentDraftSchema,
   saveMediaOrderSchema,
   type ActionResult,
   type ContentChangeSource,
   type ContentStatus,
+  type DeleteContentInput,
   type SaveContentDraftInput,
   type SaveMediaOrderInput,
 } from "@autoposter/core";
@@ -492,6 +494,108 @@ export async function saveMediaOrder(
     });
 
     return actionOk(result);
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export interface DeleteContentResult {
+  contentId: string;
+  cancelledSchedules: number;
+}
+
+export async function deleteContent(
+  input: DeleteContentInput,
+): Promise<ActionResult<DeleteContentResult>> {
+  try {
+    const parsed = deleteContentSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new AppError("VALIDATION_ERROR", { details: parsed.error.flatten() });
+    }
+    const { contentId } = parsed.data;
+    const context = await requirePermission("content.delete");
+    const workspaceId = context.activeWorkspaceId;
+    const userId = context.session.user.id;
+    const db = getPrisma();
+    const now = new Date();
+
+    const result = await db.$transaction(async (tx) => {
+      await lockWorkspace(tx, workspaceId);
+
+      const content = await tx.content.findFirst({
+        where: { id: contentId, workspaceId, deletedAt: null },
+        select: {
+          id: true,
+          status: true,
+          schedules: {
+            select: { id: true, status: true, scheduledFor: true },
+          },
+        },
+      });
+      if (!content) throw new AppError("CONTENT_NOT_FOUND");
+      if (
+        content.status === "PROCESSING" ||
+        content.schedules.some((schedule) => schedule.status === "PROCESSING")
+      ) {
+        throw new AppError("CONTENT_PROCESSING");
+      }
+
+      const cancelledSchedules: CancelledSchedule[] = content.schedules
+        .filter((schedule) =>
+          (ACTIVE_SCHEDULE_STATUSES as readonly string[]).includes(schedule.status),
+        )
+        .map((schedule) => ({ id: schedule.id, scheduledFor: schedule.scheduledFor }));
+
+      if (cancelledSchedules.length > 0) {
+        await tx.pageSchedule.updateMany({
+          where: {
+            id: { in: cancelledSchedules.map((schedule) => schedule.id) },
+            workspaceId,
+            contentId: content.id,
+            status: { in: [...ACTIVE_SCHEDULE_STATUSES] },
+          },
+          data: { status: "CANCELLED", cancelledAt: now, nextAttemptAt: null },
+        });
+      }
+
+      const media = await tx.contentMedia.updateMany({
+        where: { contentId: content.id, workspaceId },
+        data: { status: "PENDING_DELETE" },
+      });
+      await tx.profileReminder.updateMany({
+        where: { contentId: content.id, workspaceId },
+        data: { status: "CANCELLED" },
+      });
+      await tx.content.update({
+        where: { id: content.id },
+        data: { deletedAt: now },
+      });
+
+      await writeAuditLog(
+        {
+          workspaceId,
+          actorUserId: userId,
+          action: AUDIT_ACTIONS.CONTENT_DELETED,
+          entityType: "content",
+          entityId: content.id,
+          metadata: {
+            contentId: content.id,
+            previousStatus: content.status,
+            cancelledSchedules: cancelledSchedules.length,
+            mediaAffected: media.count,
+          },
+        },
+        { db: tx },
+      );
+
+      return { contentId: content.id, cancelledSchedules };
+    });
+
+    await removeCancelledScheduleJobs(result.cancelledSchedules);
+    return actionOk({
+      contentId: result.contentId,
+      cancelledSchedules: result.cancelledSchedules.length,
+    });
   } catch (error) {
     return actionError(error);
   }

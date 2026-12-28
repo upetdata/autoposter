@@ -829,7 +829,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-21, T-40
 - **Estimasi:** 3 jam
 - **Tanggal:** 2026-12-28
@@ -838,10 +838,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 **Deskripsi:** `deleteContent({ contentId })` untuk Editor+: pastikan konten milik workspace; tolak 409 bila ada jadwal `PROCESSING`; batalkan semua jadwal `SCHEDULED`/`HELD` (`CANCELLED` + `cancelledAt`) dan hapus delayed job-nya (`removePublishJob`); set `Content.deletedAt`; semua `ContentMedia` milik konten → `PENDING_DELETE` (dibersihkan job cleanup T-61); bila ada `ProfileReminder` untuk konten → `CANCELLED`; tulis audit `content.deleted`. Riwayat `PageSchedule` berstatus `PUBLISHED` dipertahankan (tidak diubah).
 
 **Kriteria selesai:**
-- [ ] Konten dengan jadwal `PROCESSING` ditolak 409.
-- [ ] Jadwal non-terminal menjadi `CANCELLED` dan job delayed terhapus.
-- [ ] `deletedAt` terisi, media `PENDING_DELETE`, konten tidak muncul di daftar/kalender.
-- [ ] Workspace lain mendapat 404; audit log tercatat.
+- [x] Konten dengan jadwal `PROCESSING` ditolak 409.
+- [x] Jadwal non-terminal menjadi `CANCELLED` dan job delayed terhapus.
+- [x] `deletedAt` terisi, media `PENDING_DELETE`, konten tidak muncul di daftar/kalender.
+- [x] Workspace lain mendapat 404; audit log tercatat.
 
 ### T-42 — `packages/ai`: OpenAI Responses wrapper + prompt builder
 

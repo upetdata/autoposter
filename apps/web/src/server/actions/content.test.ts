@@ -9,7 +9,7 @@ import {
   getQueue,
 } from "@autoposter/queue";
 import type { AuthSessionData } from "@/server/auth/guards";
-import { saveContentDraft, saveMediaOrder } from "./content";
+import { deleteContent, saveContentDraft, saveMediaOrder } from "./content";
 
 loadRootEnv(process.cwd());
 
@@ -848,6 +848,193 @@ describeIntegration("Server Actions konten T-40 (Postgres + Redis nyata)", () =>
     expect(await saveMediaOrder({ contentId: scheduledContent.id, mediaIds: [] })).toMatchObject({
       ok: false,
       error: { code: "SCHEDULES_WILL_BE_CANCELLED" },
+    });
+  });
+
+  it("deleteContent: soft delete, batalkan jadwal aktif + hapus job, media PENDING_DELETE, reminder CANCELLED, PROCESSING ditolak", async () => {
+    const db = await loadDb();
+    const workspaceA = await createWorkspace(db, "DeleteA");
+    const workspaceB = await createWorkspace(db, "DeleteB");
+    const workspaceId = workspaceA.workspace.id;
+    const editor = await addMember(db, workspaceId, "EDITOR", "DeleteEditor");
+    const approver = await addMember(db, workspaceId, "APPROVER", "DeleteApprover");
+    const editorB = await addMember(db, workspaceB.workspace.id, "EDITOR", "DeleteEditorB");
+    const page2 = await createPage(db, workspaceId, "DeleteS2");
+    const page3 = await createPage(db, workspaceId, "DeleteS3");
+    const page4 = await createPage(db, workspaceId, "DeleteS4");
+
+    const content = await createContent(db, {
+      workspaceId,
+      authorId: editor.id,
+      status: "SCHEDULED",
+      caption: "Akan dihapus",
+      approvedAt: new Date(),
+      approvedById: workspaceA.owner.id,
+    });
+    const mediaReady = await createMedia(db, workspaceId, "DeleteReady", {
+      contentId: content.id,
+    });
+    const mediaUploading = await createMedia(db, workspaceId, "DeleteUploading", {
+      contentId: content.id,
+      status: "UPLOADING",
+    });
+    await db.profileReminder.create({
+      data: {
+        contentId: content.id,
+        workspaceId,
+        remindAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+    const scheduled = await createSchedule(db, {
+      workspaceId,
+      contentId: content.id,
+      pageId: workspaceA.page.id,
+      status: "SCHEDULED",
+    });
+    const held = await createSchedule(db, {
+      workspaceId,
+      contentId: content.id,
+      pageId: page2.id,
+      status: "HELD",
+    });
+    const failed = await createSchedule(db, {
+      workspaceId,
+      contentId: content.id,
+      pageId: page3.id,
+      status: "FAILED",
+    });
+    const published = await createSchedule(db, {
+      workspaceId,
+      contentId: content.id,
+      pageId: page4.id,
+      status: "PUBLISHED",
+    });
+    const scheduledJob = await enqueueDelayed(scheduled);
+    const heldJob = await enqueueDelayed(held);
+    expect(await hasJob(scheduledJob)).toBe(true);
+    expect(await hasJob(heldJob)).toBe(true);
+
+    // Validasi input, tamu, peran tanpa izin, dan workspace lain.
+    expect(await deleteContent({ contentId: "bukan-uuid" })).toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION_ERROR" },
+    });
+    expect(await deleteContent({ contentId: content.id })).toMatchObject({
+      ok: false,
+      error: { code: "UNAUTHENTICATED" },
+    });
+    loginAs(approver, workspaceId);
+    expect(await deleteContent({ contentId: content.id })).toMatchObject({
+      ok: false,
+      error: { code: "FORBIDDEN" },
+    });
+    loginAs(editorB, workspaceB.workspace.id);
+    expect(await deleteContent({ contentId: content.id })).toMatchObject({
+      ok: false,
+      error: { code: "CONTENT_NOT_FOUND" },
+    });
+    expect((await db.content.findUniqueOrThrow({ where: { id: content.id } })).deletedAt).toBeNull();
+    expect(await hasJob(scheduledJob)).toBe(true);
+    expect(await hasJob(heldJob)).toBe(true);
+
+    loginAs(editor, workspaceId);
+    const deleted = await deleteContent({ contentId: content.id });
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    expect(deleted.data).toEqual({ contentId: content.id, cancelledSchedules: 2 });
+
+    const stored = await db.content.findUniqueOrThrow({ where: { id: content.id } });
+    expect(stored.deletedAt).not.toBeNull();
+    expect(
+      await db.content.findFirst({ where: { id: content.id, workspaceId, deletedAt: null } }),
+    ).toBeNull();
+
+    const storedScheduled = await db.pageSchedule.findUniqueOrThrow({ where: { id: scheduled.id } });
+    const storedHeld = await db.pageSchedule.findUniqueOrThrow({ where: { id: held.id } });
+    for (const row of [storedScheduled, storedHeld]) {
+      expect(row.status).toBe("CANCELLED");
+      expect(row.cancelledAt).not.toBeNull();
+      expect(row.nextAttemptAt).toBeNull();
+    }
+    expect(await hasJob(scheduledJob)).toBe(false);
+    expect(await hasJob(heldJob)).toBe(false);
+    for (const kept of [failed, published]) {
+      const row = await db.pageSchedule.findUniqueOrThrow({ where: { id: kept.id } });
+      expect(row.status).toBe(kept.status);
+      expect(row.cancelledAt).toBeNull();
+    }
+
+    for (const mediaId of [mediaReady.id, mediaUploading.id]) {
+      const media = await db.contentMedia.findUniqueOrThrow({ where: { id: mediaId } });
+      expect(media.status).toBe("PENDING_DELETE");
+    }
+    const reminder = await db.profileReminder.findUniqueOrThrow({
+      where: { contentId: content.id },
+    });
+    expect(reminder.status).toBe("CANCELLED");
+
+    const audit = await db.auditLog.findFirst({
+      where: { workspaceId, action: "content.deleted", entityId: content.id },
+    });
+    expect(audit).not.toBeNull();
+    expect(audit).toMatchObject({ actorUserId: editor.id, entityType: "content" });
+    expect(audit?.metadata).toMatchObject({ contentId: content.id, cancelledSchedules: 2 });
+
+    // Sudah dihapus -> 404.
+    expect(await deleteContent({ contentId: content.id })).toMatchObject({
+      ok: false,
+      error: { code: "CONTENT_NOT_FOUND" },
+    });
+
+    // Jadwal PROCESSING menolak 409 dan tidak mengubah apa pun.
+    const processing = await createContent(db, {
+      workspaceId,
+      authorId: editor.id,
+      status: "PROCESSING",
+      caption: "Sedang diproses",
+    });
+    const processingMedia = await createMedia(db, workspaceId, "ProcessingMedia", {
+      contentId: processing.id,
+    });
+    const processingSchedule = await createSchedule(db, {
+      workspaceId,
+      contentId: processing.id,
+      pageId: workspaceA.page.id,
+      status: "PROCESSING",
+    });
+    const siblingSchedule = await createSchedule(db, {
+      workspaceId,
+      contentId: processing.id,
+      pageId: page2.id,
+      status: "SCHEDULED",
+    });
+    const siblingJob = await enqueueDelayed(siblingSchedule);
+    expect(await deleteContent({ contentId: processing.id })).toMatchObject({
+      ok: false,
+      error: { code: "CONTENT_PROCESSING" },
+    });
+    expect((await db.content.findUniqueOrThrow({ where: { id: processing.id } })).deletedAt).toBeNull();
+    expect((await db.contentMedia.findUniqueOrThrow({ where: { id: processingMedia.id } })).status).toBe(
+      "READY",
+    );
+    expect(
+      (await db.pageSchedule.findUniqueOrThrow({ where: { id: processingSchedule.id } })).status,
+    ).toBe("PROCESSING");
+    expect(
+      (await db.pageSchedule.findUniqueOrThrow({ where: { id: siblingSchedule.id } })).status,
+    ).toBe("SCHEDULED");
+    expect(await hasJob(siblingJob)).toBe(true);
+
+    // Status PROCESSING tanpa baris jadwal juga ditolak 409.
+    const processingStatusOnly = await createContent(db, {
+      workspaceId,
+      authorId: editor.id,
+      status: "PROCESSING",
+      caption: "Diproses tanpa jadwal",
+    });
+    expect(await deleteContent({ contentId: processingStatusOnly.id })).toMatchObject({
+      ok: false,
+      error: { code: "CONTENT_PROCESSING" },
     });
   });
 });
