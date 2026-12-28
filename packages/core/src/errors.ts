@@ -40,6 +40,7 @@ export const ERROR_DEFINITIONS = {
   INVALID_ROLE_CHANGE: { httpStatus: 403, message: "Anda tidak berwenang mengubah peran anggota ini." },
   TRANSFER_OWNERSHIP_REQUIRED: { httpStatus: 422, message: "Transfer kepemilikan workspace terlebih dahulu." },
   APPROVAL_NEEDS_TWO_MEMBERS: { httpStatus: 422, message: "Approval membutuhkan minimal 2 anggota dan 1 reviewer." },
+  INVALID_PASSWORD: { httpStatus: 400, message: "Password salah." },
 
   // Meta
   META_ACCOUNT_NOT_FOUND: { httpStatus: 404, message: "Akun Meta tidak ditemukan." },

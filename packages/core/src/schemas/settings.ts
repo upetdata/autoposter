@@ -68,7 +68,15 @@ export const updateWorkspaceSettingsSchema = z.object({
   approvalRequired: z.boolean(),
 });
 
+export const deleteAccountSchema = z.object({
+  password: z
+    .string()
+    .min(1, "Password wajib diisi.")
+    .max(128, "Password maksimal 128 karakter."),
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type UpdateNotificationPreferencesInput = z.infer<
   typeof updateNotificationPreferencesSchema
 >;
