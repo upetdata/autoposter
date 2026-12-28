@@ -643,10 +643,10 @@ UI `/settings` dengan section: Profil, Preferensi Notifikasi, Workspace (hanya O
 - `syncFacebookPages()` (Owner/Admin): untuk tiap `MetaAccount` aktif: validasi user token (`getMe`), ambil `listManagedPages`, perbarui Halaman terpilih (nama, foto, tasks, token terenkripsi, `lastSyncedAt`); token user tidak valid → `MetaAccount.status = NEEDS_RECONNECT`; Page token tidak valid / `CREATE_CONTENT` hilang / Halaman tidak ada di daftar → `FacebookPage.status = NEEDS_RECONNECT`; Halaman yang kembali valid → `CONNECTED` + jalankan recovery (T-37); tulis audit `meta.pages_synced`.
 
 **Kriteria selesai:**
-- [ ] Integration test: Halaman ke-6 ditolak; Halaman milik workspace lain → 409; Halaman tanpa `CREATE_CONTENT` ditolak.
-- [ ] Kandidat Redis kedaluwarsa memicu ambil ulang daftar Halaman dengan token user.
-- [ ] Sinkronisasi memperbarui metadata & token, dan menandai `NEEDS_RECONNECT` bila token/izin tidak valid.
-- [ ] Token Halaman tersimpan terenkripsi; audit log tercatat untuk kedua aksi.
+- [x] Integration test: Halaman ke-6 ditolak; Halaman milik workspace lain → 409; Halaman tanpa `CREATE_CONTENT` ditolak.
+- [x] Kandidat Redis kedaluwarsa memicu ambil ulang daftar Halaman dengan token user.
+- [x] Sinkronisasi memperbarui metadata & token, dan menandai `NEEDS_RECONNECT` bila token/izin tidak valid.
+- [x] Token Halaman tersimpan terenkripsi; audit log tercatat untuk kedua aksi.
 
 ### T-33 — Server Actions `disconnectPage` & `disconnectMetaAccount`
 

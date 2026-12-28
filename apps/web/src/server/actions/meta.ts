@@ -17,8 +17,10 @@ import {
   MetaApiError,
   classifyMetaError,
   getMe,
+  getPageInfo,
   listManagedPages,
   type ManagedPage,
+  type PageInfo,
 } from "@autoposter/meta";
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
 import { requirePermission } from "@/server/auth/rbac";
@@ -342,6 +344,42 @@ export async function syncFacebookPages(): Promise<ActionResult<SyncFacebookPage
           select: { id: true, fbPageId: true, status: true },
         });
 
+        const validatedPages = new Map<
+          string,
+          { info: PageInfo; page: ManagedPage } | null
+        >();
+        for (const page of selectedPages) {
+          const fresh = managedByFbPageId.get(page.fbPageId);
+          if (
+            !fresh ||
+            !fresh.tasks.includes(META_CREATE_CONTENT_TASK) ||
+            fresh.pageAccessToken.trim() === ""
+          ) {
+            validatedPages.set(page.id, null);
+            continue;
+          }
+          try {
+            const info = await getPageInfo({
+              pageId: fresh.fbPageId,
+              accessToken: fresh.pageAccessToken,
+            });
+            validatedPages.set(
+              page.id,
+              info.fbPageId === fresh.fbPageId &&
+                info.canCreateContent &&
+                info.tasks.includes(META_CREATE_CONTENT_TASK)
+                ? { info, page: fresh }
+                : null,
+            );
+          } catch (error) {
+            if (error instanceof MetaApiError && classifyMetaError(error) === "AUTH") {
+              validatedPages.set(page.id, null);
+            } else {
+              throw error;
+            }
+          }
+        }
+
         const now = new Date();
         const pageResult = await db.$transaction(async (tx) => {
           let pagesUpdated = 0;
@@ -350,13 +388,8 @@ export async function syncFacebookPages(): Promise<ActionResult<SyncFacebookPage
           const recovered: string[] = [];
 
           for (const page of selectedPages) {
-            const fresh = managedByFbPageId.get(page.fbPageId);
-            const valid =
-              fresh !== undefined &&
-              fresh.tasks.includes(META_CREATE_CONTENT_TASK) &&
-              fresh.pageAccessToken.trim() !== "";
-
-            if (!valid) {
+            const validated = validatedPages.get(page.id) ?? null;
+            if (!validated) {
               await tx.facebookPage.update({
                 where: { id: page.id },
                 data: { status: "NEEDS_RECONNECT" },
@@ -365,13 +398,13 @@ export async function syncFacebookPages(): Promise<ActionResult<SyncFacebookPage
               continue;
             }
 
-            const encrypted = encryptToken(fresh.pageAccessToken);
+            const encrypted = encryptToken(validated.page.pageAccessToken);
             await tx.facebookPage.update({
               where: { id: page.id },
               data: {
-                name: fresh.name,
-                pictureUrl: fresh.pictureUrl,
-                tasks: [...fresh.tasks] as Prisma.InputJsonValue,
+                name: validated.info.name,
+                pictureUrl: validated.info.pictureUrl,
+                tasks: [...validated.info.tasks] as Prisma.InputJsonValue,
                 ...pageTokenColumns(encrypted),
                 status: "CONNECTED",
                 lastSyncedAt: now,
