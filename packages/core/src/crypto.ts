@@ -180,15 +180,13 @@ export function verifyOAuthState(
 // ── HMAC hash & perbandingan aman ────────────────────────────────────
 
 function resolveAuditSecret(secret?: string): string {
-  const value =
-    secret ??
-    process.env.AUDIT_HASH_SECRET ??
-    process.env.TOKEN_ENCRYPTION_KEY ??
-    "";
-  if (value.length < 16) {
+  const value = [secret, process.env.AUDIT_HASH_SECRET, process.env.TOKEN_ENCRYPTION_KEY].find(
+    (candidate) => typeof candidate === "string" && candidate.trim().length >= 16,
+  );
+  if (!value) {
     throw new Error("Secret hash belum dikonfigurasi.");
   }
-  return value;
+  return value.trim();
 }
 
 export function hmacHex(value: string, secret: string): string {

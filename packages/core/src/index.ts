@@ -5,4 +5,5 @@ export * from "./correlation";
 export * from "./crypto";
 export * from "./rate-limit";
 export * from "./schedule-policy";
+export * from "./permissions";
 export * from "./schemas";

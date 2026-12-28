@@ -404,7 +404,7 @@ Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-11, T-17
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -413,16 +413,16 @@ Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better
 **Deskripsi:** Definisikan matriks izin murni di `packages/core/src/permissions.ts` untuk peran `OWNER`, `ADMIN`, `EDITOR`, `APPROVER` dan seluruh aksi (kelola Meta/Halaman, kelola anggota & pengaturan workspace, CRUD konten, generate AI, jadwalkan/ubah/batalkan/retry, kelola pengingat profil, approve/reject). Sediakan helper `can(role, action)` dan wrapper `requirePermission(action)` yang memakai `requireWorkspaceMember()` dari T-17. Buat `writeAuditLog({ workspaceId, actorUserId, action, entityType, entityId, metadata, ipHash })` dengan `hashIp` dari `@autoposter/core`, konstanta nama action audit (mis. `meta.connected`, `meta.page_selected`, `member.invited`, `member.role_changed`, `workspace.settings_updated`, `content.created`, `content.updated`, `content.deleted`, `approval.submitted`, `approval.approved`, `approval.rejected`, `schedule.created`, `schedule.updated`, `schedule.cancelled`, `schedule.retried`, `publish.succeeded`, `publish.failed`, `account.deletion_requested`), dan redaksi metadata agar token/password tidak pernah tersimpan. Tulis integration test isolasi tenant.
 
 **Kriteria selesai:**
-- [ ] Unit test matriks: setiap peran mendapat izin/tolak yang benar untuk seluruh aksi.
-- [ ] Integration test lintas workspace: user workspace A tidak dapat membaca/mengubah konten, Halaman, jadwal, undangan, atau notifikasi workspace B (ditolak tanpa membocorkan data).
-- [ ] `writeAuditLog` menyimpan `ipHash` (bukan IP mentah) dan metadata yang sudah diredaksi.
-- [ ] Tidak ada pengecekan peran yang ditulis manual di luar helper/ matriks.
+- [x] Unit test matriks: setiap peran mendapat izin/tolak yang benar untuk seluruh aksi.
+- [x] Integration test lintas workspace: user workspace A tidak dapat membaca/mengubah konten, Halaman, jadwal, undangan, atau notifikasi workspace B (ditolak tanpa membocorkan data).
+- [x] `writeAuditLog` menyimpan `ipHash` (bukan IP mentah) dan metadata yang sudah diredaksi.
+- [x] Tidak ada pengecekan peran yang ditulis manual di luar helper/ matriks.
 
 ### T-22 — Notification service, API & template email notifikasi
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-18, T-21
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -439,11 +439,11 @@ Implementasi lewat wrapper Route Handler dan/atau hook/rate limit storage Better
 Tambahkan template email non-auth: undangan workspace, permintaan approval, keputusan approval, publikasi gagal, perlu reconnect, pengingat profil (HTML + teks). Buat `GET /api/notifications?unreadOnly=&cursor=` yang mengembalikan item milik user login, `nextCursor`, dan `unreadCount` (cursor pagination default 20, maks 50). Buat Server Actions `markNotificationRead({ notificationId })` dan `markAllNotificationsRead()` yang idempoten.
 
 **Kriteria selesai:**
-- [ ] Unit test aturan penerima per event (mis. pengaju tidak menerima `APPROVAL_REQUESTED` miliknya sendiri).
-- [ ] `GET /api/notifications` hanya mengembalikan notifikasi user yang login; user lain/workspace lain tidak bisa membacanya.
-- [ ] `markNotificationRead` tidak bisa menandai notifikasi milik user lain; idempoten.
-- [ ] Email hanya di-enqueue bila preferensi user aktif; `idempotencyKey` sesuai format.
-- [ ] Semua template email non-auth memiliki fallback teks biasa.
+- [x] Unit test aturan penerima per event (mis. pengaju tidak menerima `APPROVAL_REQUESTED` miliknya sendiri).
+- [x] `GET /api/notifications` hanya mengembalikan notifikasi user yang login; user lain/workspace lain tidak bisa membacanya.
+- [x] `markNotificationRead` tidak bisa menandai notifikasi milik user lain; idempoten.
+- [x] Email hanya di-enqueue bila preferensi user aktif; `idempotencyKey` sesuai format.
+- [x] Semua template email non-auth memiliki fallback teks biasa.
 
 ### T-23 — Server Actions tim: undangan, peran & kepemilikan
 
