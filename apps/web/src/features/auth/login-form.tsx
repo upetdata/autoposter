@@ -103,7 +103,10 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
       </Form>
       <p className="text-center text-sm text-muted-foreground">
         Belum punya akun?{" "}
-        <a href="/register" className="text-primary underline-offset-4 hover:underline">
+        <a
+          href={`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+          className="text-primary underline-offset-4 hover:underline"
+        >
           Daftar
         </a>
       </p>

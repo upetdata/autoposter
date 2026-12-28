@@ -17,7 +17,7 @@ import { signUp } from "@/lib/auth-client";
 import { isRateLimited } from "./auth-message";
 import { registerSchema, type RegisterInput } from "./schemas";
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next?: string }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const form = useForm<RegisterInput>({
@@ -80,7 +80,7 @@ export function RegisterForm() {
           .
         </p>
         <Button asChild variant="outline" className="w-full">
-          <a href="/dashboard">Lanjut ke dashboard</a>
+          <a href={next ?? "/dashboard"}>{next ? "Lanjutkan" : "Lanjut ke dashboard"}</a>
         </Button>
       </div>
     );
@@ -188,7 +188,10 @@ export function RegisterForm() {
       </Form>
       <p className="text-center text-sm text-muted-foreground">
         Sudah punya akun?{" "}
-        <a href="/login" className="text-primary underline-offset-4 hover:underline">
+        <a
+          href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+          className="text-primary underline-offset-4 hover:underline"
+        >
           Masuk
         </a>
       </p>

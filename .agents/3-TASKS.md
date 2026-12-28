@@ -472,7 +472,7 @@ Tambahkan template email non-auth: undangan workspace, permintaan approval, kepu
 
 - **Modul:** M3 — Workspace, Tim, RBAC & Notifikasi
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-21, T-23
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -481,10 +481,10 @@ Tambahkan template email non-auth: undangan workspace, permintaan approval, kepu
 **Deskripsi:** Halaman `/team`: daftar anggota (nama, email, peran, tanggal bergabung), daftar undangan `PENDING` (email, peran, kedaluwarsa, tombol kirim ulang & batalkan), form undang anggota (email + pilihan peran; nonaktif bila kursi 5/5), aksi ubah peran sesuai izin aktor, transfer kepemilikan dengan dialog konfirmasi, keluarkan anggota dengan dialog konfirmasi, dan indikator sisa kursi. Halaman `/invite/[token]`: menampilkan workspace & pengundang; pengunjung yang belum login diarahkan ke login/register dengan `next=/invite/[token]`; jika email sesi tidak cocok atau belum terverifikasi tampilkan pesan yang jelas; tombol "Terima undangan" memanggil `acceptInvitation` lalu redirect ke `/dashboard`. Semua aksi memberi feedback sukses/gagal (toast) dan menonaktifkan tombol saat proses.
 
 **Kriteria selesai:**
-- [ ] Tombol/aksi hanya tampil untuk peran yang berwenang, dan server tetap menolak bila dipanggil langsung.
-- [ ] Undangan kedaluwarsa/dicabut/sudah dipakai menampilkan pesan yang jelas.
-- [ ] Tampilan kosong (belum ada undangan/anggota lain) tersedia; layout responsif.
-- [ ] Email undangan → klik tautan → login/register → terima → muncul di workspace berjalan end-to-end.
+- [x] Tombol/aksi hanya tampil untuk peran yang berwenang, dan server tetap menolak bila dipanggil langsung.
+- [x] Undangan kedaluwarsa/dicabut/sudah dipakai menampilkan pesan yang jelas.
+- [x] Tampilan kosong (belum ada undangan/anggota lain) tersedia; layout responsif.
+- [x] Email undangan → klik tautan → login/register → terima → muncul di workspace berjalan end-to-end.
 
 ### T-25 — Pengaturan profil, preferensi notifikasi & workspace + UI `/settings`
 
