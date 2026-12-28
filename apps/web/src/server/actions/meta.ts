@@ -25,6 +25,7 @@ import {
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
 import { requirePermission } from "@/server/auth/rbac";
 import { getPageCandidates, savePageCandidates } from "@/server/meta/page-candidates";
+import { recoverHeldSchedulesForPage } from "@/server/meta/reconnect-recovery";
 
 const ACTIVE_META_STATUSES = ["CONNECTED", "NEEDS_RECONNECT"] as const;
 
@@ -87,9 +88,8 @@ function decryptAccountUserToken(account: {
   }
 }
 
-async function recoverReconnectSchedules(_pageId: string): Promise<void> {
-  // ponytail: recovery reconnect (T-37) belum ada; T-37 mengganti hook ini dengan recoverHeldSchedulesForPage.
-  void _pageId;
+async function recoverReconnectSchedules(pageId: string): Promise<void> {
+  await recoverHeldSchedulesForPage(pageId);
 }
 
 function pageTokenColumns(encrypted: ReturnType<typeof encryptToken>) {
