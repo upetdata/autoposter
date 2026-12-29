@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { APIError, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
 import IORedis from "ioredis";
 import { getEnv } from "@autoposter/config";
 import { PASSWORD_RESET_TTL_MINUTES } from "@autoposter/core";
@@ -208,6 +209,7 @@ function createAuth() {
         },
       },
     },
+    plugins: [nextCookies()],
   });
 }
 

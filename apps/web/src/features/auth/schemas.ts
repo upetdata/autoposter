@@ -20,8 +20,8 @@ export const registerSchema = z
     email: emailField,
     password: passwordField,
     confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
-    acceptTerms: z.boolean().refine((value) => value, {
-      message: "Kamu harus menyetujui Syarat & Kebijakan Privasi.",
+    acceptedTerms: z.boolean().refine((value) => value, {
+      message: "Kamu harus menyetujui Syarat Layanan dan Kebijakan Privasi.",
     }),
   })
   .refine((data) => data.password === data.confirmPassword, {
