@@ -44,7 +44,7 @@ interface ReconcileDeps {
   enqueueEmailFn?: typeof enqueueEmail;
 }
 
-interface PublishFailureInput {
+export interface PublishFailureInput {
   workspaceId: string;
   scheduleId: string;
   scheduledForMs: number;
@@ -53,7 +53,7 @@ interface PublishFailureInput {
   contentAuthorId: string | null;
   pageId: string;
   pageName: string | null;
-  errorCode: "PAST_TOLERANCE" | "UNCERTAIN";
+  errorCode: string;
   userMessage: string;
   appUrl: string;
 }
@@ -71,7 +71,7 @@ function absoluteUrl(appUrl: string, path: string): string {
   return `${appUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-async function recomputeContentStatus(
+export async function recomputeContentStatus(
   tx: Prisma.TransactionClient,
   contentId: string,
 ): Promise<boolean> {
@@ -96,7 +96,7 @@ async function recomputeContentStatus(
   return true;
 }
 
-async function createPublishFailedNotifications(
+export async function createPublishFailedNotifications(
   tx: Prisma.TransactionClient,
   input: PublishFailureInput,
 ): Promise<{ notificationsCreated: number; emails: EmailJob[] }> {
