@@ -847,7 +847,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-10, T-13
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -856,10 +856,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 **Deskripsi:** Buat paket `@autoposter/ai` dengan OpenAI Node SDK (`openai`). Fungsi `generateCaptions({ brief, tone, pageName?, hashtags?, images? })` memanggil **Responses API** dengan **structured output JSON Schema**: `{ variations: Array<{ caption: string, hashtags: string[] }> }` berisi tepat 3 variasi; model dari env `AI_MODEL`; `timeout` 30 detik; retry SDK maksimal 1 kali (`maxRetries: 1`). Prompt builder (bahasa Indonesia): brief, tone (`CASUAL`/`FORMAL`/`PROMO`), nama Halaman opsional, hashtag hanya saran, dilarang menambah klaim/fakta di luar brief, caption siap tempel di Facebook Page, patuhi batas panjang. `images` berisi URL signed GET R2 (TTL ≤ 15 menit) untuk media gambar; video tidak dikirim sebagai input visual (cukup brief). Petakan kegagalan menjadi error terklasifikasi (timeout/5xx = retryable, 4xx = non-retryable). Sediakan mock client untuk test.
 
 **Kriteria selesai:**
-- [ ] Unit test dengan OpenAI di-mock: mengembalikan 3 variasi tervalidasi schema; prompt memuat brief, tone, dan instruksi bahasa Indonesia.
-- [ ] Timeout 30 detik dan maksimal 1 retry terverifikasi.
-- [ ] Input gambar dikirim hanya untuk media gambar; email/token tidak pernah dikirim ke LLM.
-- [ ] Error 4xx tidak di-retry; error 5xx/timeout dipetakan ke error retryable.
+- [x] Unit test dengan OpenAI di-mock: mengembalikan 3 variasi tervalidasi schema; prompt memuat brief, tone, dan instruksi bahasa Indonesia.
+- [x] Timeout 30 detik dan maksimal 1 retry terverifikasi.
+- [x] Input gambar dikirim hanya untuk media gambar; email/token tidak pernah dikirim ke LLM.
+- [x] Error 4xx tidak di-retry; error 5xx/timeout dipetakan ke error retryable.
 
 ### T-43 — Route `/api/ai/captions`: kuota 30/hari, rate limit & pencatatan `AiGeneration`
 
