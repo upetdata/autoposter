@@ -931,7 +931,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-13, T-21, T-22, T-40
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -944,10 +944,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - Helper `autoApproveIfNotRequired(tx, content, actorId)` untuk `approvalRequired = false`: dipanggil oleh `scheduleContent` (T-49) — set `approvedAt = now()`, `approvedById = null`, tulis audit `content.auto_approved`.
 
 **Kriteria selesai:**
-- [ ] Test: submit hanya dari `DRAFT`/`REJECTED`, butuh konten non-kosong, dan gagal `NO_ELIGIBLE_APPROVER` bila tidak ada reviewer.
-- [ ] Pengaju tidak bisa menyetujui/menolak pengajuannya sendiri (403); role Editor/Approver tanpa izin ditolak sesuai matriks.
-- [ ] Approve mengisi field dan mengirim notifikasi; reject tanpa catatan ditolak.
-- [ ] Riwayat `ContentApproval` tersimpan; audit log tercatat untuk submit/approve/reject/auto-approve.
+- [x] Test: submit hanya dari `DRAFT`/`REJECTED`, butuh konten non-kosong, dan gagal `NO_ELIGIBLE_APPROVER` bila tidak ada reviewer.
+- [x] Pengaju tidak bisa menyetujui/menolak pengajuannya sendiri (403); role Editor/Approver tanpa izin ditolak sesuai matriks.
+- [x] Approve mengisi field dan mengirim notifikasi; reject tanpa catatan ditolak.
+- [x] Riwayat `ContentApproval` tersimpan; audit log tercatat untuk submit/approve/reject/auto-approve.
 
 ### T-47 — UI `/approvals`: antrean persetujuan & riwayat keputusan
 
