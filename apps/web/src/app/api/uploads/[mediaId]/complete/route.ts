@@ -1,6 +1,7 @@
 import { AppError, resolveCorrelationId, toErrorResponse, uuidSchema } from "@autoposter/core";
 import { requireWorkspaceMember } from "@/server/auth/guards";
 import { completeUpload } from "@/server/media/upload-service";
+import { assertTrustedOrigin } from "@/server/security/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export async function POST(
 ): Promise<Response> {
   const correlationId = resolveCorrelationId(request.headers.get("x-correlation-id"));
   try {
+    assertTrustedOrigin(request);
     const authContext = await requireWorkspaceMember(["OWNER", "ADMIN", "EDITOR"], {
       headers: request.headers,
     });

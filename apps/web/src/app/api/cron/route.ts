@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getEnv } from "@autoposter/config";
 import { AppError, resolveCorrelationId, toErrorResponse } from "@autoposter/core";
 import { MAINTENANCE_TASKS, enqueueMaintenance } from "@autoposter/queue";
+import { readJsonBody } from "@/server/security/body-limit";
+import { assertTrustedOrigin } from "@/server/security/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,16 +41,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!isAuthorized(request, env.CRON_SECRET)) {
       throw new AppError("UNAUTHENTICATED", { httpStatus: 401, message: "Unauthorized" });
     }
+    assertTrustedOrigin(request);
 
-    const text = await request.text();
-    let body: unknown = {};
-    if (text.trim() !== "") {
-      try {
-        body = JSON.parse(text);
-      } catch {
-        throw new AppError("VALIDATION_ERROR", { message: "Body harus JSON yang valid." });
-      }
-    }
+    const body = await readJsonBody(request, { allowEmpty: true });
     const parsed = cronBodySchema.safeParse(body);
     if (!parsed.success) {
       throw new AppError("VALIDATION_ERROR", { details: parsed.error.flatten() });

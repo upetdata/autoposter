@@ -1,5 +1,6 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
+import { buildCspHeader } from "./server/security/csp";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -27,53 +28,55 @@ function resolveCorrelationId(request: NextRequest): string {
   return `req_${crypto.randomUUID().replace(/-/g, "")}`;
 }
 
-function withCorrelation(response: NextResponse, correlationId: string): NextResponse {
-  response.headers.set("x-correlation-id", correlationId);
-  return response;
+function createNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
 }
 
 /** Optimistic guard: hanya cek keberadaan cookie sesi, tanpa database. */
 export function proxy(request: NextRequest): NextResponse {
   const correlationId = resolveCorrelationId(request);
+  const nonce = createNonce();
+  const isProduction = process.env.NODE_ENV === "production";
+  const csp = buildCspHeader({ nonce, isProduction });
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-correlation-id", correlationId);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("content-security-policy", csp);
 
   const { pathname, search } = request.nextUrl;
   const hasSessionCookie = Boolean(getSessionCookie(request));
+
+  const finalize = (response: NextResponse): NextResponse => {
+    response.headers.set("x-correlation-id", correlationId);
+    response.headers.set("content-security-policy", csp);
+    return response;
+  };
 
   if (!hasSessionCookie && isProtectedPath(pathname)) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";
     redirectUrl.searchParams.set("next", `${pathname}${search}`);
-    return withCorrelation(NextResponse.redirect(redirectUrl), correlationId);
+    return finalize(NextResponse.redirect(redirectUrl));
   }
 
   if (hasSessionCookie && AUTH_ENTRY_PATHS.includes(pathname)) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/dashboard";
     redirectUrl.search = "";
-    return withCorrelation(NextResponse.redirect(redirectUrl), correlationId);
+    return finalize(NextResponse.redirect(redirectUrl));
   }
 
-  return withCorrelation(
-    NextResponse.next({ request: { headers: requestHeaders } }),
-    correlationId,
-  );
+  return finalize(NextResponse.next({ request: { headers: requestHeaders } }));
 }
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
-    "/content/:path*",
-    "/calendar/:path*",
-    "/pages/:path*",
-    "/approvals/:path*",
-    "/team/:path*",
-    "/notifications/:path*",
-    "/settings/:path*",
-    "/login",
-    "/register",
-    "/forgot-password",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff|woff2)$).*)",
   ],
 };

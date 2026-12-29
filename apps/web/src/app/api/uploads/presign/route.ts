@@ -9,6 +9,8 @@ import {
 import { getAuthRateLimiter } from "@/server/auth/auth-rate-limit";
 import { requireWorkspaceMember } from "@/server/auth/guards";
 import { presignRateLimitKey, presignUpload } from "@/server/media/upload-service";
+import { readJsonBody } from "@/server/security/body-limit";
+import { assertTrustedOrigin } from "@/server/security/origin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,17 +38,10 @@ function retryAfterSeconds(error: AppError): number | null {
     : null;
 }
 
-async function readJsonBody(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch {
-    throw new AppError("VALIDATION_ERROR", { message: "Body harus berupa JSON yang valid." });
-  }
-}
-
 export async function POST(request: Request): Promise<Response> {
   const correlationId = resolveCorrelationId(request.headers.get("x-correlation-id"));
   try {
+    assertTrustedOrigin(request);
     const context = await requireWorkspaceMember(["OWNER", "ADMIN", "EDITOR"], {
       headers: request.headers,
     });

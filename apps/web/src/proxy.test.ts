@@ -39,6 +39,12 @@ describe("proxy optimistic auth guard", () => {
     const response = proxy(request);
     expect(response.headers.get("x-correlation-id")).toBe(correlationId);
     expect(response.headers.get("x-middleware-request-x-correlation-id")).toBe(correlationId);
+    const csp = response.headers.get("content-security-policy");
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(response.headers.get("x-middleware-request-content-security-policy")).toContain(
+      "default-src 'self'",
+    );
   });
 
   it("membuat x-correlation-id baru bila header klien tidak valid dan tetap mengembalikannya", () => {
