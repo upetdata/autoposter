@@ -1344,7 +1344,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M9 — Keamanan, Testing & Deploy Railway
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-20
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -1358,10 +1358,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - **Persetujuan registrasi:** form register menampilkan checkbox wajib "Saya telah membaca dan menyetujui Syarat Layanan dan Kebijakan Privasi" dengan tautan `target="_blank"`; validasi client (RHF/Zod) dan server (Server Action `registerUser` dengan `acceptedTerms: z.literal(true)` sebelum memanggil Better Auth). Setelah registrasi sukses, tulis `AuditLog` action `account.terms_accepted` dengan `metadata: { termsVersion, privacyVersion }`.
 
 **Kriteria selesai:**
-- [ ] `/privacy` dan `/terms` dapat diakses publik tanpa login, isinya lengkap sesuai poin di atas, responsif, dan ditautkan dari halaman register serta footer.
-- [ ] Registrasi tanpa mencentang persetujuan ditolak di client maupun server (panggilan langsung tanpa `acceptedTerms` gagal).
-- [ ] Persetujuan tercatat di `AuditLog` (`account.terms_accepted`) dengan versi dokumen; tidak ada data pribadi sensitif di metadata.
-- [ ] Tidak ada tautan rusak; halaman memakai layout yang sama dan tidak membutuhkan sesi.
+- [x] `/privacy` dan `/terms` dapat diakses publik tanpa login, isinya lengkap sesuai poin di atas, responsif, dan ditautkan dari halaman register serta footer.
+- [x] Registrasi tanpa mencentang persetujuan ditolak di client maupun server (panggilan langsung tanpa `acceptedTerms` gagal).
+- [x] Persetujuan tercatat di `AuditLog` (`account.terms_accepted`) dengan versi dokumen; tidak ada data pribadi sensitif di metadata.
+- [x] Tidak ada tautan rusak; halaman memakai layout yang sama dan tidak membutuhkan sesi.
 
 ### T-65 — Integration test alur kritis (backend, Postgres & Redis nyata)
 
