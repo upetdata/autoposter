@@ -291,6 +291,9 @@ importers:
       '@autoposter/core':
         specifier: workspace:*
         version: link:../core
+      '@autoposter/storage':
+        specifier: workspace:*
+        version: link:../storage
     devDependencies:
       vitest:
         specifier: ^5.1.2
