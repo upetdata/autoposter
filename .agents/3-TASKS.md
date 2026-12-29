@@ -1155,11 +1155,11 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - [x] Signed GET URL video/foto ber-TTL ≤ 15 menit; ID pos dikembalikan bersama `permalinkUrl`.
 - [x] Error di tiap langkah membawa klasifikasi yang benar dan flag `requestSent`.
 
-### T-56 — Outcome publikasi: retry otomatis, auth error, uncertain, notifikasi & audit
+### T-56 - Outcome publikasi: retry otomatis, auth error, uncertain, notifikasi & audit
 
-- **Modul:** M7 — Worker Publikasi & Konten Profil
+- **Modul:** M7 - Worker Publikasi & Konten Profil
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-22, T-38, T-48, T-54, T-55
 - **Estimasi:** 7 jam
 - **Tanggal:** 2026-12-28
@@ -1174,10 +1174,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Email memakai idempotency key Resend, mis. `publish-failed/{scheduleId}/{attemptNo}`. Exception tak terduga: log, biarkan jadwal `PROCESSING` agar ditandai `UNCERTAIN` oleh rekonsiliasi (T-53) setelah 5 menit.
 
 **Kriteria selesai:**
-- [ ] Test tiap kategori: sukses; retryable (backoff 1/5/15 menit, `Retry-After` dihormati, maks. 3 retry lalu `RETRY_EXHAUSTED`); AUTH (Halaman `NEEDS_RECONNECT`, semua jadwal `SCHEDULED` di Halaman → `HELD`, notifikasi reconnect); permanen (`FAILED` tanpa retry); `UNCERTAIN` (`FAILED` + `uncertain = true`, tanpa retry otomatis).
-- [ ] Sukses tidak pernah mengirim email (hanya in-app); kegagalan mengirim email sesuai preferensi dengan idempotency key benar.
-- [ ] Status konten dihitung ulang di semua cabang; audit tercatat.
-- [ ] Tidak ada transaksi DB yang menahan panggilan HTTP Meta.
+- [x] Test tiap kategori: sukses; retryable (backoff 1/5/15 menit, `Retry-After` dihormati, maks. 3 retry lalu `RETRY_EXHAUSTED`); AUTH (Halaman `NEEDS_RECONNECT`, semua jadwal `SCHEDULED` di Halaman → `HELD`, notifikasi reconnect); permanen (`FAILED` tanpa retry); `UNCERTAIN` (`FAILED` + `uncertain = true`, tanpa retry otomatis).
+- [x] Sukses tidak pernah mengirim email (hanya in-app); kegagalan mengirim email sesuai preferensi dengan idempotency key benar.
+- [x] Status konten dihitung ulang di semua cabang; audit tercatat.
+- [x] Tidak ada transaksi DB yang menahan panggilan HTTP Meta.
 
 ### T-57 — Worker `profile-reminder`: pengingat konten profil pribadi
 

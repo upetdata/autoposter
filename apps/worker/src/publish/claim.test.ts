@@ -199,15 +199,16 @@ describeDb("publish-page claim & prasyarat T-54 (Postgres nyata)", () => {
     const firstResult = await first;
 
     expect(second.status).toBe("NOOP");
-    expect(firstResult).toMatchObject({ status: "ATTEMPTED", attemptNo: 1 });
+    expect(firstResult).toMatchObject({ status: "PUBLISHED" });
     expect(publishFn).toHaveBeenCalledTimes(1);
     const schedule = await db.pageSchedule.findUniqueOrThrow({
       where: { id: fixture.schedule.id },
       include: { attempts: true },
     });
-    expect(schedule.status).toBe("PROCESSING");
+    expect(schedule.status).toBe("PUBLISHED");
     expect(schedule.attemptCount).toBe(1);
     expect(schedule.attempts).toHaveLength(1);
+    expect(schedule.attempts[0]?.outcome).toBe("SUCCESS");
   });
 
   it("attemptCount bertambah dan PublishAttempt memakai nomor serta trigger yang benar", async () => {
@@ -226,7 +227,7 @@ describeDb("publish-page claim & prasyarat T-54 (Postgres nyata)", () => {
     const payload = { scheduleId: fixture.schedule.id, scheduledFor: scheduledFor.getTime() };
 
     const first = await publishSchedule(payload, deps);
-    expect(first).toMatchObject({ status: "ATTEMPTED", attemptNo: 1 });
+    expect(first).toMatchObject({ status: "PUBLISHED" });
     expect((await db.pageSchedule.findUniqueOrThrow({ where: { id: fixture.schedule.id } })).attemptCount).toBe(1);
 
     await db.pageSchedule.update({
@@ -234,14 +235,14 @@ describeDb("publish-page claim & prasyarat T-54 (Postgres nyata)", () => {
       data: { status: "SCHEDULED", autoRetryCount: 1 },
     });
     const second = await publishSchedule(payload, deps);
-    expect(second).toMatchObject({ status: "ATTEMPTED", attemptNo: 2 });
+    expect(second).toMatchObject({ status: "PUBLISHED" });
 
     await db.pageSchedule.update({
       where: { id: fixture.schedule.id },
       data: { status: "SCHEDULED", autoRetryCount: 0 },
     });
     const third = await publishSchedule(payload, deps);
-    expect(third).toMatchObject({ status: "ATTEMPTED", attemptNo: 3 });
+    expect(third).toMatchObject({ status: "PUBLISHED" });
 
     const attempts = await db.publishAttempt.findMany({
       where: { scheduleId: fixture.schedule.id },
@@ -378,7 +379,7 @@ describeDb("publish-page claim & prasyarat T-54 (Postgres nyata)", () => {
         { scheduleId: fixture.schedule.id, scheduledFor: scheduledFor.getTime() },
         { db, now, publishFn, enqueueEmailFn: vi.fn().mockResolvedValue("email") as never },
       );
-      expect(result.status).toBe("ATTEMPTED");
+      expect(result.status).toBe("PUBLISHED");
     } finally {
       logSpy.mockRestore();
     }

@@ -1,11 +1,18 @@
 import { decryptToken } from "@autoposter/core";
 import type { PrismaClient } from "@autoposter/db";
+import { MetaApiError } from "@autoposter/meta";
 import { enqueueEmail, type PublishPageJob } from "@autoposter/queue";
 import {
   claimSchedule,
   isScheduleStale,
   type ClaimedSchedule,
 } from "./claim";
+import {
+  handlePublishError,
+  handlePublishSuccess,
+  type PublishEnqueueFn,
+  type PublishOutcomeResult,
+} from "./outcome";
 import {
   createPublishFailedNotifications,
   recomputeContentStatus,
@@ -54,15 +61,14 @@ export type PublishPageFn = (input: PublishPageInput) => Promise<PublishPageResu
 export type PublishScheduleResult =
   | { status: "NOOP"; reason: "NOT_FOUND" | "STALE" | "NOT_CLAIMABLE" }
   | { status: "PAST_TOLERANCE" }
-  | { status: "HELD"; errorCode: "PAGE_NEEDS_RECONNECT" }
-  | { status: "FAILED"; errorCode: string }
-  | { status: "ATTEMPTED"; attemptId: string; attemptNo: number };
+  | PublishOutcomeResult;
 
 export interface PublishScheduleDeps {
   db: PrismaClient;
   now?: Date;
   appUrl?: string;
   enqueueEmailFn?: typeof enqueueEmail;
+  enqueuePublishFn?: PublishEnqueueFn;
   publishFn: PublishPageFn;
 }
 
@@ -260,9 +266,23 @@ export async function publishSchedule(
     select: { id: true },
   });
 
+  const outcomeBase = {
+    attemptId: attempt.id,
+    scheduleId: claimed.id,
+    workspaceId: claimed.workspaceId,
+    contentId: claimed.contentId,
+    contentTitle: content.title,
+    contentAuthorId: content.authorId,
+    pageId: claimed.pageId,
+    pageName: claimed.page.name,
+    attemptNo,
+    finishedAt: now,
+  };
+
   // Panggilan Meta terjadi di luar transaksi DB; token hanya hidup di memori proses.
+  let published;
   try {
-    await deps.publishFn({
+    published = await deps.publishFn({
       workspaceId: claimed.workspaceId,
       scheduleId: claimed.id,
       contentId: claimed.contentId,
@@ -284,8 +304,27 @@ export async function publishSchedule(
       attemptNo,
       error: error instanceof Error ? error.name : "unknown",
     });
+    if (error instanceof MetaApiError) {
+      return handlePublishError(
+        {
+          db,
+          enqueueEmailFn: deps.enqueueEmailFn,
+          enqueuePublishFn: deps.enqueuePublishFn,
+        },
+        { ...outcomeBase, error, appUrl },
+      );
+    }
+    // Exception tak terduga: biarkan PROCESSING agar rekonsiliasi menandai UNCERTAIN.
     throw error;
   }
 
-  return { status: "ATTEMPTED", attemptId: attempt.id, attemptNo };
+  return handlePublishSuccess(
+    { db },
+    {
+      ...outcomeBase,
+      externalPostId: published.externalPostId,
+      permalinkUrl: published.permalinkUrl,
+      httpStatus: 200,
+    },
+  );
 }
