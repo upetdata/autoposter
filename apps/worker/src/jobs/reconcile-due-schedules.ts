@@ -56,6 +56,8 @@ export interface PublishFailureInput {
   errorCode: string;
   userMessage: string;
   appUrl: string;
+  /** Bila diisi, idempotency email memakai nomor percobaan (bukan waktu jadwal). */
+  attemptNo?: number;
 }
 
 function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
@@ -196,7 +198,10 @@ export async function createPublishFailedNotifications(
     .map((recipient) => ({
       to: recipient.email,
       ...template,
-      idempotencyKey: `publish-failed/${input.scheduleId}/${input.scheduledForMs}/${recipient.userId}`,
+      idempotencyKey:
+        input.attemptNo !== undefined
+          ? `publish-failed/${input.scheduleId}/${input.attemptNo}/${recipient.userId}`
+          : `publish-failed/${input.scheduleId}/${input.scheduledForMs}/${recipient.userId}`,
     }));
   return { notificationsCreated: created.count ?? recipients.size, emails };
 }
