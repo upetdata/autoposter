@@ -1,5 +1,5 @@
 import { Worker } from "bullmq";
-import { getPrisma } from "@autoposter/db";
+import { getPrisma, type PrismaClient } from "@autoposter/db";
 import {
   QUEUE_NAMES,
   getRedisConnection,
@@ -11,8 +11,14 @@ function log(level: "info" | "warn" | "error", msg: string, extra: Record<string
   console.log(JSON.stringify({ level, msg, ...extra }));
 }
 
-export function createReminderWorker(): Worker {
-  const db = getPrisma();
+export interface ReminderWorkerDeps {
+  concurrency?: number;
+  db?: PrismaClient;
+  connection?: ReturnType<typeof getRedisConnection>;
+}
+
+export function createReminderWorker(deps: ReminderWorkerDeps = {}): Worker {
+  const db = deps.db ?? getPrisma();
   const worker = new Worker(
     QUEUE_NAMES.profileReminder,
     async (job) => {
@@ -24,19 +30,9 @@ export function createReminderWorker(): Worker {
       await sendProfileReminder(parsed.data, { db });
     },
     {
-      connection: getRedisConnection(),
-      concurrency: 2,
+      connection: deps.connection ?? getRedisConnection(),
+      concurrency: deps.concurrency ?? 10,
     },
   );
-  worker.on("failed", (job, error) => {
-    log("error", "profile_reminder_job_failed", {
-      jobId: job?.id,
-      reminderId:
-        job && typeof job.data === "object" && job.data !== null
-          ? (job.data as { reminderId?: string }).reminderId
-          : undefined,
-      error: error.name,
-    });
-  });
   return worker;
 }

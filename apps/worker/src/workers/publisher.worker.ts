@@ -1,6 +1,6 @@
 import { Worker } from "bullmq";
 import { getEnv } from "@autoposter/config";
-import { getPrisma } from "@autoposter/db";
+import { getPrisma, type PrismaClient } from "@autoposter/db";
 import { publishPageContent } from "@autoposter/meta";
 import {
   QUEUE_NAMES,
@@ -32,11 +32,13 @@ const metaPublisher: PublishPageFn = (input: PublishPageInput) =>
 export interface PublisherWorkerDeps {
   publishFn?: PublishPageFn;
   concurrency?: number;
+  db?: PrismaClient;
+  connection?: ReturnType<typeof getRedisConnection>;
 }
 
 export function createPublisherWorker(deps: PublisherWorkerDeps = {}): Worker {
   const env = getEnv("worker");
-  const db = getPrisma();
+  const db = deps.db ?? getPrisma();
   const publishFn = deps.publishFn ?? metaPublisher;
   const worker = new Worker(
     QUEUE_NAMES.publishPage,
@@ -49,20 +51,9 @@ export function createPublisherWorker(deps: PublisherWorkerDeps = {}): Worker {
       await publishSchedule(parsed.data, { db, publishFn });
     },
     {
-      connection: getRedisConnection(),
+      connection: deps.connection ?? getRedisConnection(),
       concurrency: deps.concurrency ?? env.PUBLISH_CONCURRENCY,
     },
   );
-  // Sengaja hanya nama error: pesan dari luar tidak boleh membawa token ke log.
-  worker.on("failed", (job, error) => {
-    log("error", "publish_page_job_failed", {
-      jobId: job?.id,
-      scheduleId:
-        job && typeof job.data === "object" && job.data !== null
-          ? (job.data as { scheduleId?: string }).scheduleId
-          : undefined,
-      error: error.name,
-    });
-  });
   return worker;
 }
