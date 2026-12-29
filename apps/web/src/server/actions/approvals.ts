@@ -16,6 +16,12 @@ import { getPrisma, type Prisma } from "@autoposter/db";
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
 import { requirePermission } from "@/server/auth/rbac";
 import { notify } from "@/server/notifications/service";
+import {
+  listApprovalHistory,
+  type ApprovalHistoryResult,
+  type ApprovalReviewDetail,
+} from "@/server/queries/approvals";
+import { getContentDetail } from "@/server/queries/content-detail";
 
 export interface ApprovalActionResult {
   contentId: string;
@@ -428,6 +434,64 @@ export async function rejectContent(input: {
       contentId: result.contentId,
       approvalId: result.approvalId,
       status: result.status,
+    });
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function loadApprovalHistoryPage(input: {
+  cursor?: string | null;
+}): Promise<ActionResult<ApprovalHistoryResult>> {
+  try {
+    const context = await requirePermission("approval.view");
+    const result = await listApprovalHistory({
+      workspaceId: context.activeWorkspaceId,
+      timeZone: context.workspace.timezone,
+      cursor: input?.cursor ?? null,
+    });
+    return actionOk(result);
+  } catch (error) {
+    return actionError(error);
+  }
+}
+
+export async function getApprovalReviewDetail(input: {
+  contentId: string;
+}): Promise<ActionResult<ApprovalReviewDetail>> {
+  try {
+    const context = await requirePermission("approval.view");
+    const workspaceId = context.activeWorkspaceId;
+    const content = await getContentDetail({
+      workspaceId,
+      contentId: input?.contentId ?? "", // getContentDetail memvalidasi UUID -> CONTENT_NOT_FOUND
+      timeZone: context.workspace.timezone,
+    });
+    if (content.status !== "PENDING_APPROVAL") {
+      throw new AppError("CONFLICT", {
+        message: "Konten tidak lagi menunggu persetujuan.",
+      });
+    }
+    const row = await getPrisma().content.findFirst({
+      where: { id: content.id, workspaceId, deletedAt: null },
+      select: {
+        authorId: true,
+        approvals: {
+          where: { workspaceId, decidedAt: null },
+          orderBy: { requestedAt: "desc" },
+          take: 1,
+          select: {
+            requestedById: true,
+            requestedBy: { select: { name: true } },
+          },
+        },
+      },
+    });
+    const pending = row?.approvals[0];
+    return actionOk({
+      content,
+      requestedById: pending?.requestedById ?? row?.authorId ?? null,
+      submitterName: pending?.requestedBy?.name ?? content.authorName,
     });
   } catch (error) {
     return actionError(error);

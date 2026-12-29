@@ -953,7 +953,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-45, T-46
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -966,10 +966,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - Setelah aksi: refresh data + toast; empty state yang informatif.
 
 **Kriteria selesai:**
-- [ ] Akses per peran ditegakkan di server (Editor tidak bisa melihat antrean yang bukan miliknya atau memanggil action keputusan).
-- [ ] Tombol setujui nonaktif untuk pengaju dan server tetap menolak bila dipanggil langsung.
-- [ ] Tolak tanpa catatan ditolak; daftar & riwayat ter-update setelah keputusan.
-- [ ] Pagination riwayat dan empty state berfungsi.
+- [x] Akses per peran ditegakkan di server (Editor tidak bisa melihat antrean yang bukan miliknya atau memanggil action keputusan).
+- [x] Tombol setujui nonaktif untuk pengaju dan server tetap menolak bila dipanggil langsung.
+- [x] Tolak tanpa catatan ditolak; daftar & riwayat ter-update setelah keputusan.
+- [x] Pagination riwayat dan empty state berfungsi.
 
 ### T-48 — `recomputeContentStatus`: state machine status konten & pemasangan di semua call site
 
