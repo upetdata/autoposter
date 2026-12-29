@@ -999,7 +999,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-13, T-14, T-21, T-40, T-48
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -1018,10 +1018,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - `retrySchedule({ scheduleId, confirmUncertain? })`: hanya `FAILED`; Halaman harus `CONNECTED` (jika `NEEDS_RECONNECT`/`DISABLED` → 409 `PAGE_NEEDS_RECONNECT`); bila `uncertain = true` dan `confirmUncertain !== true` → 422 `UNCERTAIN_CONFIRMATION_REQUIRED`; set `status = SCHEDULED`, `scheduledFor = now()`, reset `autoRetryCount = 0`, `uncertain = false`, field error = null, `nextAttemptAt = null`, `cancelledAt = null`; recompute; audit `schedule.retried`; hapus job lama & enqueue job segera (delay 0).
 
 **Kriteria selesai:**
-- [ ] Test validasi: 9 menit ditolak, 10 menit diterima; 0 atau 6 Halaman ditolak; `pageIds` duplikat ditolak; Halaman `NEEDS_RECONNECT` ditolak.
-- [ ] Approval wajib vs auto-approve (`audit content.auto_approved`); baris `CANCELLED`/`FAILED` dipakai ulang (tidak membuat duplikat).
-- [ ] Status konten dihitung ulang; job lama dihapus dan job baru memakai `jobId` deterministik; kegagalan enqueue tidak membatalkan commit DB.
-- [ ] Retry `uncertain` tanpa konfirmasi ditolak; semua aksi menolak akses lintas workspace dan menulis audit.
+- [x] Test validasi: 9 menit ditolak, 10 menit diterima; 0 atau 6 Halaman ditolak; `pageIds` duplikat ditolak; Halaman `NEEDS_RECONNECT` ditolak.
+- [x] Approval wajib vs auto-approve (`audit content.auto_approved`); baris `CANCELLED`/`FAILED` dipakai ulang (tidak membuat duplikat).
+- [x] Status konten dihitung ulang; job lama dihapus dan job baru memakai `jobId` deterministik; kegagalan enqueue tidak membatalkan commit DB.
+- [x] Retry `uncertain` tanpa konfirmasi ditolak; semua aksi menolak akses lintas workspace dan menulis audit.
 
 ### T-50 — UI penjadwalan di `/content/[id]` (dialog jadwal, ubah, batal, retry)
 
