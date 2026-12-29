@@ -865,7 +865,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-12, T-13, T-21, T-42
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -874,11 +874,11 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 **Deskripsi:** `POST /api/ai/captions`: `requireWorkspaceMember(["OWNER","ADMIN","EDITOR"])`; rate limit burst 5/menit per user (T-12); validasi Zod body `{ contentId, brief, tone, pageId?: uuid | null, mediaIds?: uuid[] }` (brief tidak kosong; `contentId` milik workspace & tidak soft-deleted; `pageId` milik workspace; `mediaIds` milik konten/workspace). Cek kuota: jumlah `AiGeneration` dengan `status = "SUCCESS"` dan `quotaDate` = tanggal hari ini menurut **zona waktu workspace**; bila ≥ 30 → 429 `AI_QUOTA_EXCEEDED` sebelum memanggil LLM. Cegah race condition permintaan paralel (mis. `pg_advisory_xact_lock` per workspace+tanggal atau counter atomik) sehingga kuota tidak pernah terlampaui. Siapkan input: brief, tone, nama Halaman, dan URL signed GET untuk `mediaIds` berjenis gambar (video memakai brief). Panggil `generateCaptions`; sukses → simpan `AiGeneration(SUCCESS, quotaDate, promptTokens, completionTokens, model)`, balas `{ variations, usage: { used, limit: 30, remaining } }`; gagal → simpan `AiGeneration(FAILED)` (tidak memotong kuota), balas 502/504 dengan pesan ramah. **Tidak** mengubah `Content.caption` otomatis.
 
 **Kriteria selesai:**
-- [ ] Test kuota: 30 generate sukses → permintaan ke-31 mendapat 429 `AI_QUOTA_EXCEEDED`; generate `FAILED` tidak dihitung.
-- [ ] `quotaDate` mengikuti zona waktu workspace (uji `Asia/Jakarta` vs UTC di sekitar pergantian hari).
-- [ ] Rate limit burst 5/menit per user berfungsi.
-- [ ] Permintaan paralel tidak dapat melampaui 30; `Content.caption` tidak berubah setelah endpoint dipanggil.
-- [ ] Error LLM menghasilkan 502/504 dan tercatat `AiGeneration(FAILED)`.
+- [x] Test kuota: 30 generate sukses → permintaan ke-31 mendapat 429 `AI_QUOTA_EXCEEDED`; generate `FAILED` tidak dihitung.
+- [x] `quotaDate` mengikuti zona waktu workspace (uji `Asia/Jakarta` vs UTC di sekitar pergantian hari).
+- [x] Rate limit burst 5/menit per user berfungsi.
+- [x] Permintaan paralel tidak dapat melampaui 30; `Content.caption` tidak berubah setelah endpoint dipanggil.
+- [x] Error LLM menghasilkan 502/504 dan tercatat `AiGeneration(FAILED)`.
 
 ### T-44 — UI `/content` & `/content/new` (daftar, form, upload R2, AI caption, autosave)
 
