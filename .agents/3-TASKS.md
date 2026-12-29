@@ -975,7 +975,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-40
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -991,9 +991,9 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSchedule` + `approvedAt` di dalam transaksi lalu meng-update `Content.status` bila berubah. Pasang helper ini di semua mutasi yang mengubah `PageSchedule`/approval: `saveContentDraft` (edit yang membatalkan jadwal), `deleteContent`, `disconnectPage`/`disconnectMetaAccount` (T-33), `recoverHeldSchedulesForPage` (T-37), `scheduleContent`/`updateSchedule`/`cancelSchedule`/`retrySchedule` (T-49), job rekonsiliasi (T-53), dan worker publikasi (T-54/T-56).
 
 **Kriteria selesai:**
-- [ ] Unit test exhaustive: semua `PUBLISHED`; semua `FAILED`; `PUBLISHED`+`FAILED`; `PUBLISHED`+`CANCELLED`; `PUBLISHED`+`SCHEDULED`; `PROCESSING`; `SCHEDULED`; `HELD`; `FAILED`+`CANCELLED`; semua `CANCELLED` dengan/tanpa approval valid; belum ada jadwal.
-- [ ] Integration test: membatalkan jadwal terakhir mengembalikan status konten ke `APPROVED` (bila approval valid) atau `DRAFT`.
-- [ ] Semua call site terdaftar memanggil helper di transaksi yang sama; tidak ada update status konten manual di luar helper.
+- [x] Unit test exhaustive: semua `PUBLISHED`; semua `FAILED`; `PUBLISHED`+`FAILED`; `PUBLISHED`+`CANCELLED`; `PUBLISHED`+`SCHEDULED`; `PROCESSING`; `SCHEDULED`; `HELD`; `FAILED`+`CANCELLED`; semua `CANCELLED` dengan/tanpa approval valid; belum ada jadwal.
+- [x] Integration test: membatalkan jadwal terakhir mengembalikan status konten ke `APPROVED` (bila approval valid) atau `DRAFT`.
+- [x] Semua call site terdaftar memanggil helper di transaksi yang sama; tidak ada update status konten manual di luar helper.
 
 ### T-49 — Server Actions penjadwalan: buat, ubah, batal, retry manual
 

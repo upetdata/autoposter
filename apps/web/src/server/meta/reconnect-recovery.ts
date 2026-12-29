@@ -2,6 +2,7 @@ import { AppError } from "@autoposter/core";
 import { getPrisma, type Prisma, type PrismaClient } from "@autoposter/db";
 import { enqueuePublish } from "@autoposter/queue";
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
+import { recomputeContentStatus } from "@/server/content/recompute-status";
 import { notify } from "@/server/notifications/service";
 
 type DbClient = PrismaClient | Prisma.TransactionClient;
@@ -70,6 +71,7 @@ export async function recoverHeldSchedulesForPage(
         },
       });
       if (updated.count === 0) continue;
+      await recomputeContentStatus(db, schedule.contentId);
 
       await enqueuePublishFn(
         { scheduleId: schedule.id, scheduledFor: scheduledForMs },
@@ -109,6 +111,7 @@ export async function recoverHeldSchedulesForPage(
       },
     });
     if (updated.count === 0) continue;
+    await recomputeContentStatus(db, schedule.contentId);
     result.failed += 1;
 
     try {
@@ -151,8 +154,6 @@ export async function recoverHeldSchedulesForPage(
       { db },
     );
   }
-
-  // ponytail: agregat Content status (T-48) / reconcile (T-53) belum ada; recovery hanya update PageSchedule.
 
   return result;
 }
