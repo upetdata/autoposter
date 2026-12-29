@@ -884,7 +884,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-39, T-40, T-43
 - **Estimasi:** 7 jam
 - **Tanggal:** 2026-12-28
@@ -895,10 +895,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - `/content/new`: form RHF + Zod: jenis konten, judul, brief, tone, caption (dengan hitung karakter); panel media dengan drag & drop upload: panggil `presign` → `PUT` langsung ke R2 via `XMLHttpRequest` (progress bar, paralel maks. 10 file) → `complete`; tampilkan thumbnail video/gambar, bisa hapus & urutkan. Tombol "Generate Caption AI" → `POST /api/ai/captions` dengan loading state, menampilkan 3 variasi + hashtag dan tombol "Pakai ini" untuk mengisi caption (tidak otomatis menyimpan); tampilkan sisa kuota dari `usage`. Autosave draft tiap 10 detik (debounce, single-flight, indikator "Menyimpan"/"Tersimpan", tidak mengirim bila tidak ada perubahan); tombol "Simpan draft"; setelah simpan sukses → redirect ke `/content/[id]`. Komponen berat (`"use client"`) dipisah dari Server Component halaman.
 
 **Kriteria selesai:**
-- [ ] Daftar konten: filter, pagination, dan empty state berfungsi; data workspace lain tidak pernah tampil.
-- [ ] Upload berjalan langsung ke R2 (tidak melewati server) dengan progress dan validasi tipe/ukuran di client.
-- [ ] Autosave 10 detik tidak membuat versi ganda saat tidak ada perubahan dan tidak menimpa input yang lebih baru.
-- [ ] 3 variasi AI tampil, "Pakai ini" mengisi caption, `Content.caption` di DB baru berubah setelah pengguna menyimpan.
+- [x] Daftar konten: filter, pagination, dan empty state berfungsi; data workspace lain tidak pernah tampil.
+- [x] Upload berjalan langsung ke R2 (tidak melewati server) dengan progress dan validasi tipe/ukuran di client.
+- [x] Autosave 10 detik tidak membuat versi ganda saat tidak ada perubahan dan tidak menimpa input yang lebih baru.
+- [x] 3 variasi AI tampil, "Pakai ini" mengisi caption, `Content.caption` di DB baru berubah setelah pengguna menyimpan.
 
 ### T-45 — UI `/content/[id]`: editor, media, riwayat versi & status publikasi
 
