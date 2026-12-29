@@ -1048,7 +1048,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-13, T-21
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -1057,10 +1057,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 **Deskripsi:** `GET /api/calendar?from=&to=&pageId=&status=`: `requireWorkspaceMember()`; validasi rentang maksimal 62 hari (lebih dari itu → 400) dan format waktu ISO (diinterpretasikan dalam zona waktu workspace bila tanpa offset); query `PageSchedule` dalam rentang `scheduledFor` join `Content` (id, title, status, kind) dan `FacebookPage` (id, nama), dengan filter `pageId` & `status`, tanpa konten soft-deleted; sertakan `ProfileReminder` konten `PROFILE_POST` dengan `remindAt` dalam rentang; hanya workspace aktif. Kembalikan `{ items: [{ type: "PAGE_SCHEDULE" | "PROFILE_REMINDER", id, contentId, contentTitle, contentStatus, pageId?, pageName?, scheduledFor?, remindAt?, status, uncertain? }] }` terurut waktu. Query server yang sama dipakai halaman `/calendar`.
 
 **Kriteria selesai:**
-- [ ] Rentang > 62 hari ditolak 400; rentang pas 62 hari diterima.
-- [ ] Isolasi workspace: data workspace lain tidak pernah ikut.
-- [ ] Filter `pageId` & `status` bekerja; event `ProfileReminder` ikut tampil.
-- [ ] Konten soft-deleted tidak muncul; waktu dikirim dalam UTC + zona waktu workspace.
+- [x] Rentang > 62 hari ditolak 400; rentang pas 62 hari diterima.
+- [x] Isolasi workspace: data workspace lain tidak pernah ikut.
+- [x] Filter `pageId` & `status` bekerja; event `ProfileReminder` ikut tampil.
+- [x] Konten soft-deleted tidak muncul; waktu dikirim dalam UTC + zona waktu workspace.
 
 ### T-52 — UI `/calendar`: bulan, minggu, daftar & filter
 
