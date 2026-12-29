@@ -904,7 +904,7 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 
 - **Modul:** M5 — Konten, Media & AI Caption
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-40, T-41, T-44
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -918,10 +918,10 @@ Catatan: penyelarasan status agregat `Content` setelah jadwal dibatalkan ditanga
 - Riwayat versi (5 terakhir): waktu, sumber perubahan (`USER`/`AI`/`SYSTEM`), caption & snapshot media.
 
 **Kriteria selesai:**
-- [ ] Semua guard status tampil dan ditegakkan server; konfirmasi pembatalan jadwal berfungsi.
-- [ ] Simpan, upload tambahan, urutan media, dan hapus konten berfungsi; riwayat versi menampilkan maksimal 5 entri terbaru.
-- [ ] Konten `PROFILE_POST` menyembunyikan aksi jadwal Halaman; konten workspace lain → 404.
-- [ ] Slot aksi untuk approval (T-46), penjadwalan (T-50), dan pengingat profil (T-58) siap dipasang.
+- [x] Semua guard status tampil dan ditegakkan server; konfirmasi pembatalan jadwal berfungsi.
+- [x] Simpan, upload tambahan, urutan media, dan hapus konten berfungsi; riwayat versi menampilkan maksimal 5 entri terbaru.
+- [x] Konten `PROFILE_POST` menyembunyikan aksi jadwal Halaman; konten workspace lain → 404.
+- [x] Slot aksi untuk approval (T-46), penjadwalan (T-50), dan pengingat profil (T-58) siap dipasang.
 
 ---
 
