@@ -30,9 +30,9 @@ export const AUDIT_ACTIONS = {
   SCHEDULE_RETRIED: "schedule.retried",
   PUBLISH_SUCCEEDED: "publish.succeeded",
   PUBLISH_FAILED: "publish.failed",
-  REMINDER_SCHEDULED: "reminder.scheduled",
-  REMINDER_CANCELLED: "reminder.cancelled",
-  REMINDER_POSTED: "reminder.posted",
+  REMINDER_SCHEDULED: "profile_reminder.scheduled",
+  REMINDER_CANCELLED: "profile_reminder.cancelled",
+  REMINDER_POSTED: "profile_reminder.posted",
   ACCOUNT_DELETION_REQUESTED: "account.deletion_requested",
 } as const;
 
