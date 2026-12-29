@@ -15,8 +15,13 @@ vi.mock("@autoposter/config", () => ({
   }),
 }));
 
-const { passwordChangedTemplate, resetPasswordTemplate, sendEmail, verifyEmailTemplate } =
-  await import("./index");
+const {
+  dailyDigestTemplate,
+  passwordChangedTemplate,
+  resetPasswordTemplate,
+  sendEmail,
+  verifyEmailTemplate,
+} = await import("./index");
 
 describe("sendEmail", () => {
   beforeEach(() => {
@@ -85,5 +90,21 @@ describe("template email", () => {
     const changed = passwordChangedTemplate({ name: "Budi" });
     expect(changed.text.length).toBeGreaterThan(20);
     expect(changed.subject.toLowerCase()).toContain("password");
+
+    const digest = dailyDigestTemplate({
+      userName: "Budi",
+      workspaceName: "Toko <Budi>",
+      localDate: "2026-12-29",
+      publishedCount: 2,
+      failedCount: 1,
+      upcomingSchedules: 3,
+      pendingApprovals: 4,
+      needsReconnectPages: 5,
+      url: "https://app.example.com/dashboard",
+    });
+    expect(digest.text).toContain("2 konten terbit");
+    expect(digest.text).toContain("5 Halaman perlu");
+    expect(digest.html).not.toContain("<Budi>");
+    expect(digest.html).toContain("&lt;Budi&gt;");
   });
 });

@@ -87,7 +87,7 @@ describeRedis("queue (Redis nyata)", () => {
     });
     expect(emailJobId).toBe(`email__${key}`);
     const emailJob = await getQueue(QUEUE_NAMES.email).getJob(emailJobId as string);
-    expect(emailJob?.opts.attempts).toBe(3);
+    expect(emailJob?.opts.attempts).toBe(5);
     await emailJob?.remove().catch(() => undefined);
     await job?.remove().catch(() => undefined);
   });

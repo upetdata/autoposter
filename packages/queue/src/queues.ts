@@ -128,7 +128,7 @@ export async function enqueueEmail(payload: EmailJob): Promise<string | undefine
     ...DEFAULT_JOB_OPTIONS,
     // BullMQ menolak jobId dengan format colon selain 3 bagian; pakai prefix aman.
     ...(data.idempotencyKey ? { jobId: `email__${data.idempotencyKey}` } : {}),
-    attempts: 3,
+    attempts: 5,
     backoff: { type: "exponential", delay: FIFTEEN_MINUTES_MS },
   });
   return job.id;

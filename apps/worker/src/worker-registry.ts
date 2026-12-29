@@ -3,12 +3,15 @@ import type { WorkerEnv } from "@autoposter/config";
 import type { PrismaClient } from "@autoposter/db";
 import {
   QUEUE_NAMES,
-  emailJobSchema,
   getRedisConnection,
   maintenanceJobSchema,
 } from "@autoposter/queue";
 import { runCheckMetaConnections } from "./jobs/check-meta-connections";
+import { runCleanupDeletedMedia } from "./jobs/cleanup-deleted-media";
+import { runDailyDigest } from "./jobs/daily-digest";
+import { runPurgeExpiredLogs } from "./jobs/purge-expired-logs";
 import { runReconcileDueSchedules } from "./jobs/reconcile-due-schedules";
+import { runSendEmail } from "./jobs/send-email";
 import { createPublisherWorker } from "./workers/publisher.worker";
 import { createReminderWorker } from "./workers/reminder.worker";
 
@@ -55,15 +58,13 @@ function createEmailWorker(connection: RedisConnection, concurrency: number): Wo
   const worker = new Worker(
     QUEUE_NAMES.email,
     async (job) => {
-      const parsed = emailJobSchema.safeParse(job.data);
-      if (!parsed.success) {
-        log("warn", "email_invalid_payload", { jobId: job.id });
-        return;
-      }
-      // ponytail: pengiriman Resend diisi di T-61 (send-email).
-      log("warn", "email_worker_not_implemented", { jobId: job.id });
+      await runSendEmail(job.data);
     },
-    { connection, concurrency },
+    {
+      connection,
+      concurrency,
+      // Pengiriman email tidak boleh diulang selamanya; backoff diatur saat enqueue.
+    },
   );
   return worker;
 }
@@ -72,6 +73,7 @@ function createMaintenanceWorker(
   connection: RedisConnection,
   db: PrismaClient,
   concurrency: number,
+  appUrl: string,
 ): Worker {
   const worker = new Worker(
     QUEUE_NAMES.maintenance,
@@ -81,19 +83,23 @@ function createMaintenanceWorker(
         log("warn", "maintenance_job_invalid_payload", { jobId: job.id });
         return;
       }
-      if (parsed.data.task === "reconcile-due-schedules") {
-        await runReconcileDueSchedules({ db });
-        return;
+      switch (parsed.data.task) {
+        case "reconcile-due-schedules":
+          await runReconcileDueSchedules({ db });
+          return;
+        case "check-meta-connections":
+          await runCheckMetaConnections({ db, appUrl });
+          return;
+        case "cleanup-deleted-media":
+          await runCleanupDeletedMedia({ db });
+          return;
+        case "purge-expired-logs":
+          await runPurgeExpiredLogs({ db });
+          return;
+        case "daily-digest":
+          await runDailyDigest({ db, redis: connection, appUrl });
+          return;
       }
-      if (parsed.data.task === "check-meta-connections") {
-        await runCheckMetaConnections({ db });
-        return;
-      }
-      // ponytail: cleanup/purge/daily-digest diisi di T-61.
-      log("warn", "maintenance_task_not_implemented", {
-        task: parsed.data.task,
-        jobId: job.id,
-      });
     },
     { connection, concurrency },
   );
@@ -113,7 +119,7 @@ export function createWorkerRegistry(options: WorkerRegistryOptions): WorkerRegi
     concurrency: 10,
   });
   const email = createEmailWorker(connection, 5);
-  const maintenance = createMaintenanceWorker(connection, options.db, 1);
+  const maintenance = createMaintenanceWorker(connection, options.db, 1, options.env.APP_URL);
 
   const workers = { publishPage, profileReminder, email, maintenance };
   for (const [name, worker] of Object.entries(workers)) {

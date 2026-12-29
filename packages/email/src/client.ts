@@ -55,6 +55,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   if (error || !data) {
     throw new AppError("UPSTREAM_ERROR", {
       message: "Email gagal dikirim. Coba lagi nanti.",
+      details: { statusCode: error?.statusCode ?? null },
     });
   }
 
