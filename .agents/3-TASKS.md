@@ -1027,7 +1027,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-45, T-49
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -1039,10 +1039,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Setelah aksi sukses: refresh data + toast; error server ditampilkan di dialog.
 
 **Kriteria selesai:**
-- [ ] Alur jadwalkan multi-Halaman berjalan dan validasi 10 menit tampil di UI.
-- [ ] Halaman non-`CONNECTED` tidak bisa dipilih; aksi context-aware sesuai status jadwal.
-- [ ] Konfirmasi `uncertain` diwajibkan sebelum retry; permalink bisa diklik.
-- [ ] Status konten di header ikut berubah setelah aksi.
+- [x] Alur jadwalkan multi-Halaman berjalan dan validasi 10 menit tampil di UI.
+- [x] Halaman non-`CONNECTED` tidak bisa dipilih; aksi context-aware sesuai status jadwal.
+- [x] Konfirmasi `uncertain` diwajibkan sebelum retry; permalink bisa diklik.
+- [x] Status konten di header ikut berubah setelah aksi.
 
 ### T-51 — Calendar API `/api/calendar` & query server
 

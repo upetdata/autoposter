@@ -7,6 +7,7 @@ import {
   type ContentKind,
   type ContentStatus,
   type ContentTone,
+  type FacebookPageStatus,
   type MediaKind,
   type PageScheduleStatus,
 } from "@autoposter/core";
@@ -42,11 +43,14 @@ export interface ContentDetailMedia {
 
 export interface ContentDetailSchedule {
   id: string;
+  pageId: string;
   pageName: string;
+  pageStatus: FacebookPageStatus;
   status: PageScheduleStatus;
   scheduledFor: string;
   scheduledForLabel: string;
   permalinkUrl: string | null;
+  errorCode: string | null;
   errorMessage: string | null;
   uncertain: boolean;
 }
@@ -153,12 +157,14 @@ export async function getContentDetail(input: {
         orderBy: { scheduledFor: "asc" },
         select: {
           id: true,
+          pageId: true,
           status: true,
           scheduledFor: true,
           permalinkUrl: true,
+          lastErrorCode: true,
           lastErrorUserMessage: true,
           uncertain: true,
-          page: { select: { name: true } },
+          page: { select: { name: true, status: true } },
         },
       },
       versions: {
@@ -222,11 +228,14 @@ export async function getContentDetail(input: {
     media,
     schedules: content.schedules.map((schedule) => ({
       id: schedule.id,
+      pageId: schedule.pageId,
       pageName: schedule.page.name,
+      pageStatus: schedule.page.status,
       status: schedule.status,
       scheduledFor: schedule.scheduledFor.toISOString(),
       scheduledForLabel: formatDateTime(schedule.scheduledFor, input.timeZone),
       permalinkUrl: schedule.permalinkUrl,
+      errorCode: schedule.lastErrorCode,
       errorMessage: schedule.lastErrorUserMessage,
       uncertain: schedule.uncertain,
     })),

@@ -3,6 +3,7 @@ import { AppError, can } from "@autoposter/core";
 import { ContentEditor } from "@/features/content/content-editor";
 import { requirePermission } from "@/server/auth/rbac";
 import { getContentDetail } from "@/server/queries/content-detail";
+import { getPagesOverview } from "@/server/queries/pages";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,17 @@ export default async function ContentDetailPage({
 
   const role = context.membership.role;
   const scheduleKey = content.schedules.map((schedule) => schedule.status).join(",");
+  const pagesOverview = await getPagesOverview({
+    workspaceId: context.activeWorkspaceId,
+    timeZone: context.workspace.timezone,
+  });
+  const schedulePages = pagesOverview.accounts.flatMap((account) =>
+    account.pages.map((page) => ({
+      id: page.id,
+      name: page.name,
+      status: page.status,
+    })),
+  );
 
   return (
     <ContentEditor
@@ -40,6 +52,8 @@ export default async function ContentDetailPage({
       canSubmitApproval={can(role, "content.submit")}
       canSchedule={can(role, "schedule.create")}
       canManageReminder={can(role, "reminder.manage")}
+      schedulePages={schedulePages}
+      timezone={context.workspace.timezone}
     />
   );
 }
