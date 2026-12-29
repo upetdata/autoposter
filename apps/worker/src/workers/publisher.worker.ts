@@ -1,4 +1,5 @@
 import { Worker } from "bullmq";
+import { runJobWithContext } from "../job-context";
 import { getEnv } from "@autoposter/config";
 import { getPrisma, type PrismaClient } from "@autoposter/db";
 import { publishPageContent } from "@autoposter/meta";
@@ -13,9 +14,6 @@ import {
   type PublishPageInput,
 } from "../publish/publish-schedule";
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 const metaPublisher: PublishPageFn = (input: PublishPageInput) =>
   publishPageContent({
@@ -42,14 +40,15 @@ export function createPublisherWorker(deps: PublisherWorkerDeps = {}): Worker {
   const publishFn = deps.publishFn ?? metaPublisher;
   const worker = new Worker(
     QUEUE_NAMES.publishPage,
-    async (job) => {
-      const parsed = publishPageJobSchema.safeParse(job.data);
-      if (!parsed.success) {
-        log("warn", "publish_page_invalid_payload", { jobId: job.id });
-        return;
-      }
-      await publishSchedule(parsed.data, { db, publishFn });
-    },
+    async (job) =>
+      runJobWithContext(job, QUEUE_NAMES.publishPage, async ({ logger }) => {
+        const parsed = publishPageJobSchema.safeParse(job.data);
+        if (!parsed.success) {
+          logger.warn({ jobId: job.id }, "publish_page_invalid_payload");
+          return;
+        }
+        await publishSchedule(parsed.data, { db, publishFn });
+      }),
     {
       connection: deps.connection ?? getRedisConnection(),
       concurrency: deps.concurrency ?? env.PUBLISH_CONCURRENCY,

@@ -1,4 +1,5 @@
 import { Worker } from "bullmq";
+import { log } from "./log";
 import type { WorkerEnv } from "@autoposter/config";
 import type { PrismaClient } from "@autoposter/db";
 import {
@@ -6,6 +7,7 @@ import {
   getRedisConnection,
   maintenanceJobSchema,
 } from "@autoposter/queue";
+import { buildJobContext, runJobWithContext } from "./job-context";
 import { runCheckMetaConnections } from "./jobs/check-meta-connections";
 import { runCleanupDeletedMedia } from "./jobs/cleanup-deleted-media";
 import { runDailyDigest } from "./jobs/daily-digest";
@@ -15,9 +17,6 @@ import { runSendEmail } from "./jobs/send-email";
 import { createPublisherWorker } from "./workers/publisher.worker";
 import { createReminderWorker } from "./workers/reminder.worker";
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 type RedisConnection = ReturnType<typeof getRedisConnection>;
 
@@ -39,13 +38,14 @@ export interface WorkerRegistry {
 
 function attachLogging(worker: Worker, queueName: string): void {
   worker.on("failed", (job, error) => {
-    const data = job && typeof job.data === "object" && job.data !== null
-      ? (job.data as { correlationId?: unknown })
-      : null;
+    const context = job ? buildJobContext(job, queueName) : null;
     log("error", "worker_job_failed", {
       queue: queueName,
       jobId: job?.id,
-      correlationId: typeof data?.correlationId === "string" ? data.correlationId : undefined,
+      correlationId: context?.correlationId,
+      attempt: context?.attempt,
+      workspaceId: context?.workspaceId,
+      scheduleId: context?.scheduleId,
       error: error.name,
     });
   });
@@ -57,9 +57,10 @@ function attachLogging(worker: Worker, queueName: string): void {
 function createEmailWorker(connection: RedisConnection, concurrency: number): Worker {
   const worker = new Worker(
     QUEUE_NAMES.email,
-    async (job) => {
-      await runSendEmail(job.data);
-    },
+    async (job) =>
+      runJobWithContext(job, QUEUE_NAMES.email, async () => {
+        await runSendEmail(job.data);
+      }),
     {
       connection,
       concurrency,
@@ -77,30 +78,31 @@ function createMaintenanceWorker(
 ): Worker {
   const worker = new Worker(
     QUEUE_NAMES.maintenance,
-    async (job) => {
-      const parsed = maintenanceJobSchema.safeParse(job.data);
-      if (!parsed.success) {
-        log("warn", "maintenance_job_invalid_payload", { jobId: job.id });
-        return;
-      }
-      switch (parsed.data.task) {
-        case "reconcile-due-schedules":
-          await runReconcileDueSchedules({ db });
+    async (job) =>
+      runJobWithContext(job, QUEUE_NAMES.maintenance, async ({ logger }) => {
+        const parsed = maintenanceJobSchema.safeParse(job.data);
+        if (!parsed.success) {
+          logger.warn({ jobId: job.id }, "maintenance_job_invalid_payload");
           return;
-        case "check-meta-connections":
-          await runCheckMetaConnections({ db, appUrl });
-          return;
-        case "cleanup-deleted-media":
-          await runCleanupDeletedMedia({ db });
-          return;
-        case "purge-expired-logs":
-          await runPurgeExpiredLogs({ db });
-          return;
-        case "daily-digest":
-          await runDailyDigest({ db, redis: connection, appUrl });
-          return;
-      }
-    },
+        }
+        switch (parsed.data.task) {
+          case "reconcile-due-schedules":
+            await runReconcileDueSchedules({ db });
+            return;
+          case "check-meta-connections":
+            await runCheckMetaConnections({ db, appUrl });
+            return;
+          case "cleanup-deleted-media":
+            await runCleanupDeletedMedia({ db });
+            return;
+          case "purge-expired-logs":
+            await runPurgeExpiredLogs({ db });
+            return;
+          case "daily-digest":
+            await runDailyDigest({ db, redis: connection, appUrl });
+            return;
+        }
+      }),
     { connection, concurrency },
   );
   return worker;

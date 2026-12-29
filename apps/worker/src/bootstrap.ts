@@ -1,4 +1,6 @@
 import { getEnv, type WorkerEnv } from "@autoposter/config";
+import { initTelemetry } from "./telemetry";
+import { log } from "./log";
 import { createPrismaClient, type PrismaClient } from "@autoposter/db";
 import {
   closeConnection,
@@ -12,9 +14,6 @@ import { createWorkerRegistry, type WorkerRegistry } from "./worker-registry";
 
 type RedisConnection = ReturnType<typeof getRedisConnection>;
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 export interface WorkerBootstrapOptions {
   env?: WorkerEnv;
@@ -43,6 +42,8 @@ export async function bootstrapWorker(
   options: WorkerBootstrapOptions = {},
 ): Promise<WorkerRuntime> {
   const env = options.env ?? getEnv("worker");
+  const telemetryEnabled = initTelemetry(env);
+  log("info", "worker_telemetry_initialized", { sentryEnabled: telemetryEnabled });
   const prisma = options.prisma ?? createPrismaClient({ max: 5 });
   const connection = options.connection ?? getRedisConnection();
 

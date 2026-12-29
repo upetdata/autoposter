@@ -1,4 +1,5 @@
 import { deriveContentStatus } from "@autoposter/core";
+import { log } from "../log";
 import { getPrisma, type Prisma, type PrismaClient } from "@autoposter/db";
 import { publishFailedTemplate } from "@autoposter/email";
 import {
@@ -60,9 +61,6 @@ export interface PublishFailureInput {
   attemptNo?: number;
 }
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 function resolveAppUrl(explicit?: string): string {
   const raw = explicit ?? process.env.APP_URL ?? "http://localhost:3000";

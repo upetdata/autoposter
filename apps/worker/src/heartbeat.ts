@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 import type IORedis from "ioredis";
 import { getRedisConnection } from "@autoposter/queue";
+import { log } from "./log";
 
 export const HEARTBEAT_INTERVAL_MS = 20_000;
 export const HEARTBEAT_TTL_SECONDS = 60;
@@ -24,10 +25,6 @@ export interface HeartbeatHandle {
   stop(): void;
   /** Hapus key heartbeat sekarang juga. */
   remove(): Promise<void>;
-}
-
-function log(level: "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
 }
 
 export function createWorkerId(): string {

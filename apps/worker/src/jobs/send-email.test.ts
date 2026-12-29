@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UnrecoverableError } from "bullmq";
+import { workerLogger } from "../telemetry";
 import { maskEmail, runSendEmail } from "./send-email";
 
 interface EmailInput {
@@ -37,20 +38,28 @@ describe("send-email worker job", () => {
   });
 
   it("mengirim email sukses, meneruskan idempotencyKey, dan logs ter-masking", async () => {
-    const logs: string[] = [];
-    vi.spyOn(console, "log").mockImplementation((...args) => {
-      logs.push(args.join(" "));
-    });
-    await runSendEmail({
-      to: "user.test@example.com",
-      subject: "Test Subject",
-      html: "<p>Hello</p>",
-      idempotencyKey: "daily-digest/ws/usr/2026-12-29",
-    });
+    const logs: unknown[][] = [];
+    const infoSpy = vi
+      .spyOn(workerLogger, "info")
+      .mockImplementation((...args: unknown[]) => {
+        logs.push(args);
+        return undefined as never;
+      });
+    try {
+      await runSendEmail({
+        to: "user.test@example.com",
+        subject: "Test Subject",
+        html: "<p>Hello</p>",
+        idempotencyKey: "daily-digest/ws/usr/2026-12-29",
+      });
+    } finally {
+      infoSpy.mockRestore();
+    }
     expect(emailState.lastInput?.to).toBe("user.test@example.com");
     expect(emailState.lastInput?.idempotencyKey).toBe("daily-digest/ws/usr/2026-12-29");
     expect(emailState.lastInput?.text).toBe("Hello");
-    expect(logs.join("\n")).not.toContain("user.test@example.com");
+    expect(JSON.stringify(logs)).not.toContain("user.test@example.com");
+    expect(JSON.stringify(logs)).toContain("us***@example.com");
     expect(maskEmail("user.test@example.com")).toBe("us***@example.com");
   });
 

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@autoposter/db";
+import { log } from "../log";
 import { needsReconnectTemplate } from "@autoposter/email";
 import { classifyMetaError, type MetaApiError } from "@autoposter/meta";
 import {
@@ -66,9 +67,6 @@ export type PublishOutcomeResult =
   | { status: "FAILED"; errorCode: string; uncertain?: boolean }
   | { status: "HELD"; errorCode: string };
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 function absoluteUrl(appUrl: string, path: string): string {
   return `${appUrl}${path.startsWith("/") ? path : `/${path}`}`;

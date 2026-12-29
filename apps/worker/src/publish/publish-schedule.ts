@@ -1,4 +1,5 @@
 import { decryptToken } from "@autoposter/core";
+import { log } from "../log";
 import type { PrismaClient } from "@autoposter/db";
 import { MetaApiError } from "@autoposter/meta";
 import { enqueueEmail, type PublishPageJob } from "@autoposter/queue";
@@ -72,9 +73,6 @@ export interface PublishScheduleDeps {
   publishFn: PublishPageFn;
 }
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 function resolveAppUrl(explicit?: string): string {
   const raw = explicit ?? process.env.APP_URL ?? "http://localhost:3000";

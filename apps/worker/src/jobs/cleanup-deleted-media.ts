@@ -1,4 +1,5 @@
 import { getPrisma, type PrismaClient } from "@autoposter/db";
+import { log } from "../log";
 import { deleteObject } from "@autoposter/storage";
 
 const DEFAULT_BATCH_SIZE = 100;
@@ -14,9 +15,6 @@ export interface CleanupDeletedMediaResult {
   failed: number;
 }
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 /**
  * Hapus objek R2 lalu baris DB untuk media PENDING_DELETE. Satu kegagalan
