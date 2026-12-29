@@ -18,6 +18,7 @@
     "@autoposter/email": "workspace:*",
     "@autoposter/meta": "workspace:*",
     "@autoposter/queue": "workspace:*",
+    "@autoposter/storage": "workspace:*",
     "bullmq": "5.81.6",
     "ioredis": "^5.11.1"
   },

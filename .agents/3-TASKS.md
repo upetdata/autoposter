@@ -1274,7 +1274,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M8 — Background Jobs Operasional, Health & Observability
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-18, T-22, T-38, T-59
 - **Estimasi:** 7 jam
 - **Tanggal:** 2026-12-28
@@ -1287,10 +1287,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - **`daily-digest`** (maintenance, tiap jam): iterasi workspace non-soft-deleted yang memiliki anggota dengan `NotificationPreference.dailyDigest = true`; hanya proses bila jam lokal workspace = 08:00 (`Intl.DateTimeFormat` dengan `Workspace.timezone`). Klaim sekali per user per tanggal lokal via Redis `SET digest:{workspaceId}:{userId}:{localDate} 1 NX EX 172800` (aman multi-replika; hapus klaim bila enqueue gagal). Susun ringkasan 24 jam terakhir: konten terbit, konten gagal, jadwal 24 jam ke depan, approval tertunda (untuk reviewer), Halaman `NEEDS_RECONNECT`; enqueue email template `daily-digest` dengan idempotency key `daily-digest/{workspaceId}/{userId}/{localDate}`. Template `daily-digest` punya fallback teks biasa.
 
 **Kriteria selesai:**
-- [ ] Cleanup menghapus objek R2 + baris `PENDING_DELETE` per batch; kegagalan satu objek tidak menghentikan batch dan dicoba lagi di run berikutnya; run kedua tidak mengubah apa pun; media `READY` tidak tersentuh.
-- [ ] Purge hanya menghapus data melewati retensi (1 tahun / 90 hari), berjalan per batch, jumlah yang dihapus benar.
-- [ ] Digest hanya dikirim untuk `dailyDigest = true` pada pukul 08:00 waktu lokal workspace, sekali per user per tanggal lokal meski job berjalan berulang/paralel, dan workspace soft-deleted dikecualikan.
-- [ ] Worker email me-retry 429/5xx, tidak me-retry 4xx, meneruskan `idempotencyKey` ke Resend; log tidak memuat alamat email lengkap atau token.
+- [x] Cleanup menghapus objek R2 + baris `PENDING_DELETE` per batch; kegagalan satu objek tidak menghentikan batch dan dicoba lagi di run berikutnya; run kedua tidak mengubah apa pun; media `READY` tidak tersentuh.
+- [x] Purge hanya menghapus data melewati retensi (1 tahun / 90 hari), berjalan per batch, jumlah yang dihapus benar.
+- [x] Digest hanya dikirim untuk `dailyDigest = true` pada pukul 08:00 waktu lokal workspace, sekali per user per tanggal lokal meski job berjalan berulang/paralel, dan workspace soft-deleted dikecualikan.
+- [x] Worker email me-retry 429/5xx, tidak me-retry 4xx, meneruskan `idempotencyKey` ke Resend; log tidak memuat alamat email lengkap atau token.
 
 ### T-62 — Observability: pino logger + correlationId & Sentry dengan redaksi data sensitif
 

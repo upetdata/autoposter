@@ -9,3 +9,4 @@ export * from "./templates/approval-decided";
 export * from "./templates/publish-failed";
 export * from "./templates/needs-reconnect";
 export * from "./templates/profile-reminder";
+export * from "./templates/daily-digest";
