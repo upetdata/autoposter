@@ -69,10 +69,12 @@ describeRedis("queue (Redis nyata)", () => {
 
   it("enqueue profile-reminder delayed + email dengan jobId idempotensi", async () => {
     const reminderId = randomUUID();
+    const dueAt = Date.now() + 900_000;
     const jobId = await enqueueProfileReminder(
-      { reminderId, phase: 2 },
+      { reminderId, phase: "SECOND", dueAt },
       { delayMs: 900_000 },
     );
+    expect(jobId).toBe(`profile-reminder__${reminderId}__SECOND__${dueAt}`);
     const job = await getQueue(QUEUE_NAMES.profileReminder).getJob(jobId);
     expect(await job?.getState()).toBe("delayed");
 

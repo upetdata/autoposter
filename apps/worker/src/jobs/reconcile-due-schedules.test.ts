@@ -120,8 +120,12 @@ describeIntegration("reconcile-due-schedules T-53 (Postgres + Redis nyata)", () 
     return Boolean(await getQueue(QUEUE_NAMES.publishPage).getJob(id));
   }
 
-  async function existsReminderJob(reminderId: string, phase: 1 | 2) {
-    const id = profileReminderJobId(reminderId, phase);
+  async function existsReminderJob(
+    reminderId: string,
+    phase: "FIRST" | "SECOND",
+    dueAtMs: number,
+  ) {
+    const id = profileReminderJobId(reminderId, phase, dueAtMs);
     jobIds.push({ queue: QUEUE_NAMES.profileReminder, id });
     return Boolean(await getQueue(QUEUE_NAMES.profileReminder).getJob(id));
   }
@@ -387,7 +391,7 @@ describeIntegration("reconcile-due-schedules T-53 (Postgres + Redis nyata)", () 
     ).toBe(2);
     expect(await db.publishAttempt.count({ where: { scheduleId: staleSchedule.id } })).toBe(1);
     expect(enqueueEmailFn).toHaveBeenCalledTimes(2);
-    expect(await existsReminderJob(reminder.id, 1)).toBe(true);
+    expect(await existsReminderJob(reminder.id, "FIRST", reminder.remindAt.getTime())).toBe(true);
   });
 
   it("menyelaraskan status konten tidak konsisten dan memulihkan reminder jatuh tempo", async () => {
@@ -462,7 +466,13 @@ describeIntegration("reconcile-due-schedules T-53 (Postgres + Redis nyata)", () 
       "PUBLISHED",
     );
     expect(result.remindersEnsured).toBe(2);
-    expect(await existsReminderJob(firstReminder.id, 1)).toBe(true);
-    expect(await existsReminderJob(secondReminder.id, 2)).toBe(true);
+    expect(await existsReminderJob(firstReminder.id, "FIRST", firstReminder.remindAt.getTime())).toBe(true);
+    expect(
+      await existsReminderJob(
+        secondReminder.id,
+        "SECOND",
+        secondReminder.remindAt.getTime() + 15 * 60_000,
+      ),
+    ).toBe(true);
   });
 });

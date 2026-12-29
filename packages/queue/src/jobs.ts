@@ -10,10 +10,14 @@ export const publishPageJobSchema = z.object({
 });
 export type PublishPageJob = z.infer<typeof publishPageJobSchema>;
 
+export const profileReminderPhaseSchema = z.enum(["FIRST", "SECOND"]);
+export type ProfileReminderPhase = z.infer<typeof profileReminderPhaseSchema>;
+
 export const profileReminderJobSchema = z.object({
   reminderId: uuid,
-  /** 1 = pengingat utama, 2 = pengingat susulan (+15 menit). */
-  phase: z.union([z.literal(1), z.literal(2)]),
+  phase: profileReminderPhaseSchema,
+  /** Waktu jatuh tempo reminder dalam epoch milidetik (UTC). */
+  dueAt: z.number().int().nonnegative(),
   correlationId: z.string().optional(),
 });
 export type ProfileReminderJob = z.infer<typeof profileReminderJobSchema>;

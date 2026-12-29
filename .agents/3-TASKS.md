@@ -1195,10 +1195,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Tidak pernah memanggil API publikasi Meta. Job yang hilang dipulihkan oleh rekonsiliasi T-53 berdasarkan state DB.
 
 **Kriteria selesai:**
-- [ ] Test: `FIRST` jatuh tempo → `firstSentAt`, `REMINDED`, notifikasi sesuai channel, job `SECOND` +15 menit ter-enqueue.
-- [ ] `SECOND` tidak dikirim bila sudah `postedAt`/`POSTED`/`CANCELLED`.
-- [ ] Job diulang tidak mengirim notifikasi/email ganda; channel `IN_APP` tanpa email, `EMAIL` tanpa in-app, `BOTH` keduanya.
-- [ ] Tidak ada panggilan ke Meta untuk konten `PROFILE_POST`.
+- [x] Test: `FIRST` jatuh tempo → `firstSentAt`, `REMINDED`, notifikasi sesuai channel, job `SECOND` +15 menit ter-enqueue.
+- [x] `SECOND` tidak dikirim bila sudah `postedAt`/`POSTED`/`CANCELLED`.
+- [x] Job diulang tidak mengirim notifikasi/email ganda; channel `IN_APP` tanpa email, `EMAIL` tanpa in-app, `BOTH` keduanya.
+- [x] Tidak ada panggilan ke Meta untuk konten `PROFILE_POST`.
 
 ### T-58 — Actions & UI pengingat konten profil pribadi
 

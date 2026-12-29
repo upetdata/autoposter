@@ -15,6 +15,7 @@ import { runCheckMetaConnections } from "./jobs/check-meta-connections";
 import { runReconcileDueSchedules } from "./jobs/reconcile-due-schedules";
 import { registerShutdownHook, runShutdown } from "./lifecycle";
 import { createPublisherWorker } from "./workers/publisher.worker";
+import { createReminderWorker } from "./workers/reminder.worker";
 
 const log = (level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) => {
   console.log(JSON.stringify({ level, msg, ...extra }));
@@ -68,6 +69,9 @@ async function main() {
 
   const publisherWorker = createPublisherWorker();
   registerShutdownHook(() => publisherWorker.close());
+
+  const reminderWorker = createReminderWorker();
+  registerShutdownHook(() => reminderWorker.close());
 
   // Job scheduler maintenance (idempoten; aman untuk multi-replika).
   // Tidak memblokir health server bila Redis belum siap.
