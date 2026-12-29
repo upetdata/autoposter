@@ -12,6 +12,7 @@ import {
 } from "@autoposter/queue";
 import { startHealthServer } from "./health";
 import { runCheckMetaConnections } from "./jobs/check-meta-connections";
+import { runReconcileDueSchedules } from "./jobs/reconcile-due-schedules";
 import { registerShutdownHook, runShutdown } from "./lifecycle";
 
 const log = (level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) => {
@@ -41,6 +42,10 @@ async function main() {
       const parsed = maintenanceJobSchema.safeParse(job.data);
       if (!parsed.success) {
         log("warn", "maintenance_job_invalid_payload", { jobId: job.id });
+        return;
+      }
+      if (parsed.data.task === "reconcile-due-schedules") {
+        await runReconcileDueSchedules();
         return;
       }
       if (parsed.data.task === "check-meta-connections") {

@@ -1080,11 +1080,11 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - [x] Polling berhenti saat tidak ada item aktif / tab background.
 - [x] Klik event mengarah ke detail konten yang benar; data workspace lain tidak tampil.
 
-### T-53 — Worker `reconcile-due-schedules` (setiap menit)
+### T-53 - Worker `reconcile-due-schedules` (setiap menit)
 
-- **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
+- **Modul:** M6 - Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-48, T-49
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -1099,10 +1099,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Proses per batch (mis. 100 baris per run, `FOR UPDATE SKIP LOCKED` atau update bersyarat) agar tidak saling mengunci.
 
 **Kriteria selesai:**
-- [ ] Test dengan waktu terkontrol: jadwal jatuh tempo dalam toleransi di-enqueue tepat sekali (idempoten).
-- [ ] `scheduledFor` lewat 60 menit → `FAILED`/`PAST_TOLERANCE` + notifikasi; `PROCESSING` macet > 5 menit → `FAILED`/`uncertain` + `PublishAttempt`.
-- [ ] Dua instance job berjalan bersamaan tidak membuat job/notifikasi ganda.
-- [ ] Status konten yang tidak konsisten diselaraskan kembali; reminder jatuh tempo ter-enqueue.
+- [x] Test dengan waktu terkontrol: jadwal jatuh tempo dalam toleransi di-enqueue tepat sekali (idempoten).
+- [x] `scheduledFor` lewat 60 menit → `FAILED`/`PAST_TOLERANCE` + notifikasi; `PROCESSING` macet > 5 menit → `FAILED`/`uncertain` + `PublishAttempt`.
+- [x] Dua instance job berjalan bersamaan tidak membuat job/notifikasi ganda.
+- [x] Status konten yang tidak konsisten diselaraskan kembali; reminder jatuh tempo ter-enqueue.
 
 ---
 
