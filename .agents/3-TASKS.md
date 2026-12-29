@@ -1204,7 +1204,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M7 — Worker Publikasi & Konten Profil
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-14, T-45, T-57
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -1217,9 +1217,9 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - UI panel di `/content/[id]` untuk `PROFILE_POST`: status pengingat, form tanggal/jam + channel, tombol "Tandai sudah diposting" dan "Batalkan pengingat", tampilkan waktu pengingat pertama & kedua, dan info jelas bahwa **tidak ada auto-post** ke profil pribadi (hanya pengingat manual).
 
 **Kriteria selesai:**
-- [ ] Konten `PAGE_POST` ditolak; `remindAt` < 1 menit ditolak; hanya ada satu baris `ProfileReminder` per konten (jadwal ulang memperbarui baris yang sama).
-- [ ] Transisi status konsisten (`Content.status` menjadi `SCHEDULED`/`PUBLISHED`/`CANCELLED`); job lama terhapus dan job baru ter-enqueue.
-- [ ] UI menampilkan pengingat & aksi sesuai peran; akses lintas workspace → 404; audit tercatat.
+- [x] Konten `PAGE_POST` ditolak; `remindAt` < 1 menit ditolak; hanya ada satu baris `ProfileReminder` per konten (jadwal ulang memperbarui baris yang sama).
+- [x] Transisi status konsisten (`Content.status` menjadi `SCHEDULED`/`PUBLISHED`/`CANCELLED`); job lama terhapus dan job baru ter-enqueue.
+- [x] UI menampilkan pengingat & aksi sesuai peran; akses lintas workspace → 404; audit tercatat.
 
 ---
 

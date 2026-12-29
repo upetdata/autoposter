@@ -25,11 +25,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { deleteContent, saveContentDraft } from "@/server/actions/content";
 import type { ContentDetail } from "@/server/queries/content-detail";
-import {
-  ApprovalActionSlot,
-  ProfileReminderSlot,
-  ScheduleActionSlot,
-} from "./content-action-slots";
+import { ApprovalActionSlot, ScheduleActionSlot } from "./content-action-slots";
+import { ProfileReminderPanel } from "./profile-reminder-panel";
 import {
   CONTENT_KIND_LABELS,
   CONTENT_STATUS_BADGE_VARIANT,
@@ -231,13 +228,6 @@ export function ContentEditor({
                 timezone={timezone}
               />
             ) : null}
-            {content.kind === "PROFILE_POST" ? (
-              <ProfileReminderSlot
-                contentId={content.id}
-                content={content}
-                canManage={canManageReminder}
-              />
-            ) : null}
             {editable ? (
               <Button
                 type="button"
@@ -284,6 +274,15 @@ export function ContentEditor({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
+          {content.kind === "PROFILE_POST" ? (
+            <ProfileReminderPanel
+              key={content.reminder ? `${content.reminder.remindAt}:${content.reminder.status}` : "none"}
+              contentId={content.id}
+              reminder={content.reminder}
+              canManage={canManageReminder}
+              timezone={timezone}
+            />
+          ) : null}
           <section className={CARD_CLASS} aria-labelledby="content-editor-heading">
             <h2 id="content-editor-heading" className="mb-4 text-base font-semibold">
               Editor konten

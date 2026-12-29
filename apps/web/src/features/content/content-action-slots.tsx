@@ -10,7 +10,6 @@ import { ScheduleDialog, type SchedulePageOption } from "./schedule-dialog";
  * Slot aksi header detail konten untuk task lanjutan:
  * - ApprovalActionSlot: T-46 (ajukan approval)
  * - ScheduleActionSlot: T-50 (jadwalkan / ubah jadwal)
- * - ProfileReminderSlot: T-58 (pengingat profil)
  * Dibuat sebagai komponen terpisah agar task lanjutan cukup mengganti isinya.
  */
 export function ApprovalActionSlot(_props: {
@@ -80,12 +79,4 @@ export function ScheduleActionSlot({
       ) : null}
     </>
   );
-}
-
-export function ProfileReminderSlot(_props: {
-  contentId: string;
-  content: ContentDetail;
-  canManage: boolean;
-}) {
-  return null;
 }

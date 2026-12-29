@@ -2,6 +2,7 @@ import {
   AppError,
   MAX_CONTENT_VERSIONS,
   PREVIEW_URL_TTL_SECONDS,
+  PROFILE_REMINDER_SECOND_OFFSET_MINUTES,
   uuidSchema,
   type ContentChangeSource,
   type ContentKind,
@@ -10,6 +11,8 @@ import {
   type FacebookPageStatus,
   type MediaKind,
   type PageScheduleStatus,
+  type ProfileReminderStatus,
+  type ReminderChannel,
 } from "@autoposter/core";
 import { getPrisma } from "@autoposter/db";
 import { presignGet } from "@autoposter/storage";
@@ -55,6 +58,18 @@ export interface ContentDetailSchedule {
   uncertain: boolean;
 }
 
+export interface ContentDetailReminder {
+  remindAt: string;
+  remindAtLabel: string;
+  secondRemindAt: string;
+  secondRemindAtLabel: string;
+  channel: ReminderChannel;
+  status: ProfileReminderStatus;
+  firstSentAtLabel: string | null;
+  secondSentAtLabel: string | null;
+  postedAtLabel: string | null;
+}
+
 export interface ContentDetailVersionMedia {
   filename: string;
   kind: MediaKind;
@@ -84,6 +99,7 @@ export interface ContentDetail {
   updatedAtLabel: string;
   media: ContentDetailMedia[];
   schedules: ContentDetailSchedule[];
+  reminder: ContentDetailReminder | null;
   versions: ContentDetailVersion[];
 }
 
@@ -167,6 +183,16 @@ export async function getContentDetail(input: {
           page: { select: { name: true, status: true } },
         },
       },
+      reminder: {
+        select: {
+          remindAt: true,
+          channel: true,
+          status: true,
+          firstSentAt: true,
+          secondSentAt: true,
+          postedAt: true,
+        },
+      },
       versions: {
         orderBy: { versionNo: "desc" },
         take: MAX_CONTENT_VERSIONS,
@@ -239,6 +265,32 @@ export async function getContentDetail(input: {
       errorMessage: schedule.lastErrorUserMessage,
       uncertain: schedule.uncertain,
     })),
+    reminder: content.reminder
+      ? {
+          remindAt: content.reminder.remindAt.toISOString(),
+          remindAtLabel: formatDateTime(content.reminder.remindAt, input.timeZone),
+          secondRemindAt: new Date(
+            content.reminder.remindAt.getTime() + PROFILE_REMINDER_SECOND_OFFSET_MINUTES * 60_000,
+          ).toISOString(),
+          secondRemindAtLabel: formatDateTime(
+            new Date(
+              content.reminder.remindAt.getTime() + PROFILE_REMINDER_SECOND_OFFSET_MINUTES * 60_000,
+            ),
+            input.timeZone,
+          ),
+          channel: content.reminder.channel,
+          status: content.reminder.status,
+          firstSentAtLabel: content.reminder.firstSentAt
+            ? formatDateTime(content.reminder.firstSentAt, input.timeZone)
+            : null,
+          secondSentAtLabel: content.reminder.secondSentAt
+            ? formatDateTime(content.reminder.secondSentAt, input.timeZone)
+            : null,
+          postedAtLabel: content.reminder.postedAt
+            ? formatDateTime(content.reminder.postedAt, input.timeZone)
+            : null,
+        }
+      : null,
     versions: content.versions.map((version) => ({
       id: version.id,
       versionNo: version.versionNo,

@@ -8,3 +8,4 @@ export * from "./ai";
 export * from "./approval";
 export * from "./schedule";
 export * from "./calendar";
+export * from "./profile-reminder";
