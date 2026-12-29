@@ -13,8 +13,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { signUp } from "@/lib/auth-client";
-import { isRateLimited } from "./auth-message";
+import { registerUser } from "@/server/actions/register";
 import { registerSchema, type RegisterInput } from "./schemas";
 
 export function RegisterForm({ next }: { next?: string }) {
@@ -27,7 +26,7 @@ export function RegisterForm({ next }: { next?: string }) {
       email: "",
       password: "",
       confirmPassword: "",
-      acceptTerms: false,
+      acceptedTerms: false,
     },
     mode: "onSubmit",
   });
@@ -37,28 +36,25 @@ export function RegisterForm({ next }: { next?: string }) {
     setFormError(null);
     const email = values.email.trim().toLowerCase();
     try {
-      const { error } = await signUp.email({
+      const result = await registerUser({
         name: values.name.trim(),
         email,
         password: values.password,
-        callbackURL: "/verify-email?status=success",
+        acceptedTerms: values.acceptedTerms,
       });
-      if (error) {
-        if (isRateLimited(error)) {
-          setFormError("Terlalu banyak permintaan. Coba lagi nanti.");
-        } else if (
-          typeof error === "object" &&
-          error !== null &&
-          "code" in error &&
-          String((error as { code?: unknown }).code).includes("USER_ALREADY_EXISTS")
-        ) {
+      if (!result.ok) {
+        if (result.error.code === "CONFLICT") {
           setFormError("Email sudah terdaftar. Silakan masuk atau reset password.");
+        } else if (result.error.code === "RATE_LIMITED") {
+          setFormError("Terlalu banyak permintaan. Coba lagi nanti.");
+        } else if (result.error.code === "VALIDATION_ERROR") {
+          setFormError("Pendaftaran gagal. Periksa kembali data kamu lalu coba lagi.");
         } else {
           setFormError("Pendaftaran gagal. Periksa kembali data kamu lalu coba lagi.");
         }
         return;
       }
-      setRegisteredEmail(email);
+      setRegisteredEmail(result.data.email);
     } catch {
       setFormError("Terjadi kesalahan jaringan. Coba lagi.");
     }
@@ -158,26 +154,35 @@ export function RegisterForm({ next }: { next?: string }) {
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
-                {...form.register("acceptTerms")}
-                aria-invalid={Boolean(errors.acceptTerms)}
-                aria-describedby={errors.acceptTerms ? "acceptTerms-error" : undefined}
+                {...form.register("acceptedTerms")}
+                aria-invalid={Boolean(errors.acceptedTerms)}
+                aria-describedby={errors.acceptedTerms ? "acceptedTerms-error" : undefined}
                 className="mt-1 size-4 rounded border border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <span>
-                Saya menyetujui{" "}
-                <a href="/terms" className="text-primary underline-offset-4 hover:underline">
-                  Syarat
+                Saya telah membaca dan menyetujui{" "}
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary underline-offset-4 hover:underline"
+                >
+                  Syarat Layanan
                 </a>{" "}
                 dan{" "}
-                <a href="/privacy" className="text-primary underline-offset-4 hover:underline">
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary underline-offset-4 hover:underline"
+                >
                   Kebijakan Privasi
                 </a>
-                .
               </span>
             </label>
-            {errors.acceptTerms ? (
-              <p id="acceptTerms-error" role="alert" className="text-sm font-medium text-destructive">
-                {errors.acceptTerms.message}
+            {errors.acceptedTerms ? (
+              <p id="acceptedTerms-error" role="alert" className="text-sm font-medium text-destructive">
+                {errors.acceptedTerms.message}
               </p>
             ) : null}
           </div>

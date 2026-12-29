@@ -34,6 +34,7 @@ export const AUDIT_ACTIONS = {
   REMINDER_CANCELLED: "profile_reminder.cancelled",
   REMINDER_POSTED: "profile_reminder.posted",
   ACCOUNT_DELETION_REQUESTED: "account.deletion_requested",
+  ACCOUNT_TERMS_ACCEPTED: "account.terms_accepted",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];
