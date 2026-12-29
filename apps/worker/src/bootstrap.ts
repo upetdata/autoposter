@@ -7,7 +7,7 @@ import {
   registerSchedulers,
 } from "@autoposter/queue";
 import { startHeartbeat, type HeartbeatHandle } from "./heartbeat";
-import { startHealthServer, type HealthServer } from "./health";
+import { startHealthServer, type HealthServer } from "./health-server";
 import { createWorkerRegistry, type WorkerRegistry } from "./worker-registry";
 
 type RedisConnection = ReturnType<typeof getRedisConnection>;
