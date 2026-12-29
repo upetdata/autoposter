@@ -1252,7 +1252,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M8 — Background Jobs Operasional, Health & Observability
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-04, T-14, T-59
 - **Estimasi:** 4 jam
 - **Tanggal:** 2026-12-28
@@ -1265,10 +1265,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - **`POST /api/cron`** (cadangan operasional bila scheduler BullMQ bermasalah): wajib header `Authorization: Bearer <CRON_SECRET>` dibandingkan timing-safe → 401 bila salah/tidak ada. Body opsional `{ jobs?: ("reconcile-due-schedules" | "check-meta-connections" | "cleanup-deleted-media" | "daily-digest" | "purge-expired-logs")[] }`; default semua; validasi Zod allowlist (nama tak dikenal → 400). Enqueue ke queue `maintenance` dengan `jobId` `cron:{jobName}:{yyyyMMddHHmm}` (dedupe dalam menit yang sama) lalu balas 202 `{ enqueued: [...] }`. Metode selain POST → 405. `CRON_SECRET` tidak pernah dicatat.
 
 **Kriteria selesai:**
-- [ ] `GET /health` worker & `GET /api/health` web mengembalikan 200 saat DB/Redis sehat, 503 saat salah satu gagal atau timeout (> 1 detik); respons tanpa stack trace/secret.
-- [ ] Heartbeat stale > 60 detik membuat `/health` worker 503.
-- [ ] `/api/cron` tanpa/wrong bearer → 401; daftar job valid → 202 dan job masuk queue; nama job tak dikenal → 400; pemanggilan ganda di menit yang sama tidak menggandakan job.
-- [ ] Unit test dengan dependency di-mock untuk semua cabang health & cron.
+- [x] `GET /health` worker & `GET /api/health` web mengembalikan 200 saat DB/Redis sehat, 503 saat salah satu gagal atau timeout (> 1 detik); respons tanpa stack trace/secret.
+- [x] Heartbeat stale > 60 detik membuat `/health` worker 503.
+- [x] `/api/cron` tanpa/wrong bearer → 401; daftar job valid → 202 dan job masuk queue; nama job tak dikenal → 400; pemanggilan ganda di menit yang sama tidak menggandakan job.
+- [x] Unit test dengan dependency di-mock untuk semua cabang health & cron.
 
 ### T-61 — Job operasional: `cleanup-deleted-media`, `purge-expired-logs`, `daily-digest` & worker email
 

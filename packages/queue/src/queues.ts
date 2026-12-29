@@ -134,10 +134,14 @@ export async function enqueueEmail(payload: EmailJob): Promise<string | undefine
   return job.id;
 }
 
-export async function enqueueMaintenance(payload: MaintenanceJob): Promise<string | undefined> {
+export async function enqueueMaintenance(
+  payload: MaintenanceJob,
+  options: { jobId?: string } = {},
+): Promise<string | undefined> {
   const data = maintenanceJobSchema.parse(payload);
   const job = await getQueue(QUEUE_NAMES.maintenance).add("maintenance", data, {
     ...DEFAULT_JOB_OPTIONS,
+    ...(options.jobId ? { jobId: options.jobId } : {}),
     attempts: 2,
     backoff: { type: "exponential", delay: 60_000 },
   });
