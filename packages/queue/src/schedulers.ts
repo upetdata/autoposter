@@ -61,3 +61,6 @@ export async function ensureJobSchedulers(): Promise<void> {
     );
   }
 }
+
+/** Nama sesuai spesifikasi bootstrap worker. */
+export const registerSchedulers = ensureJobSchedulers;

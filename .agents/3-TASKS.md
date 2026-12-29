@@ -1229,7 +1229,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M8 — Background Jobs Operasional, Health & Observability
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-03, T-14, T-54, T-57
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -1243,10 +1243,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Error satu job tidak mematikan proses; `unhandledRejection`/`uncaughtException` dicatat ke log/Sentry dengan `jobId`/`correlationId` (logger final di T-62).
 
 **Kriteria selesai:**
-- [ ] Worker berjalan melawan Postgres/Redis lokal: keempat worker aktif dan semua scheduler terdaftar; boot dua kali atau dua replika tidak menggandakan job repeatable.
-- [ ] Integration test: setelah `SIGTERM`, tidak ada job baru diklaim, job aktif selesai, proses exit 0 dalam ≤ 30 detik; sinyal kedua/timeout memaksa exit.
-- [ ] Heartbeat diperbarui tiap ≤ 20 detik dan kedaluwarsa ≤ 60 detik setelah proses mati.
-- [ ] Job gagal/exception tercatat dengan `jobId` tanpa menjatuhkan worker; env invalid → exit non-zero dengan pesan jelas tanpa membocorkan secret.
+- [x] Worker berjalan melawan Postgres/Redis lokal: keempat worker aktif dan semua scheduler terdaftar; boot dua kali atau dua replika tidak menggandakan job repeatable.
+- [x] Integration test: setelah `SIGTERM`, tidak ada job baru diklaim, job aktif selesai, proses exit 0 dalam ≤ 30 detik; sinyal kedua/timeout memaksa exit.
+- [x] Heartbeat diperbarui tiap ≤ 20 detik dan kedaluwarsa ≤ 60 detik setelah proses mati.
+- [x] Job gagal/exception tercatat dengan `jobId` tanpa menjatuhkan worker; env invalid → exit non-zero dengan pesan jelas tanpa membocorkan secret.
 
 ### T-60 — Health check (`GET /health` worker, `GET /api/health` web) & `POST /api/cron`
 
