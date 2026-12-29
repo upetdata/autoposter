@@ -32,6 +32,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@autoposter/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@autoposter/config':
         specifier: workspace:*
         version: link:../../packages/config

@@ -4,3 +4,4 @@ export * from "./team";
 export * from "./settings";
 export * from "./media";
 export * from "./content";
+export * from "./ai";

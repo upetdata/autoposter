@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   transpilePackages: [
+    "@autoposter/ai",
     "@autoposter/config",
     "@autoposter/core",
     "@autoposter/db",

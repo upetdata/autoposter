@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@autoposter/ai": "workspace:*",
     "@autoposter/config": "workspace:*",
     "@autoposter/core": "workspace:*",
     "@autoposter/db": "workspace:*",
