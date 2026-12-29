@@ -1,4 +1,5 @@
 import { getPrisma, type PrismaClient } from "@autoposter/db";
+import { log } from "../log";
 import { profileReminderTemplate } from "@autoposter/email";
 import {
   enqueueEmail,
@@ -23,9 +24,6 @@ export type SendProfileReminderResult =
   | { status: "NOOP"; reason: "NOT_FOUND" | "NOT_DUE" | "ALREADY_SENT" | "INACTIVE" }
   | { status: "SENT"; phase: ProfileReminderPhase; notificationsCreated: number; emailEnqueued: boolean };
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 function resolveAppUrl(explicit?: string): string {
   const raw = explicit ?? process.env.APP_URL ?? "http://localhost:3000";

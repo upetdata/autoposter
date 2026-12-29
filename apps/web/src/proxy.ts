@@ -13,6 +13,7 @@ const PROTECTED_PREFIXES = [
 ];
 
 const AUTH_ENTRY_PATHS = ["/login", "/register", "/forgot-password"];
+const CORRELATION_ID_PATTERN = /^(req|job)_[a-f0-9]{32}$/;
 
 function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
@@ -20,8 +21,23 @@ function isProtectedPath(pathname: string): boolean {
   );
 }
 
+function resolveCorrelationId(request: NextRequest): string {
+  const incoming = request.headers.get("x-correlation-id");
+  if (incoming && CORRELATION_ID_PATTERN.test(incoming)) return incoming;
+  return `req_${crypto.randomUUID().replace(/-/g, "")}`;
+}
+
+function withCorrelation(response: NextResponse, correlationId: string): NextResponse {
+  response.headers.set("x-correlation-id", correlationId);
+  return response;
+}
+
 /** Optimistic guard: hanya cek keberadaan cookie sesi, tanpa database. */
 export function proxy(request: NextRequest): NextResponse {
+  const correlationId = resolveCorrelationId(request);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-correlation-id", correlationId);
+
   const { pathname, search } = request.nextUrl;
   const hasSessionCookie = Boolean(getSessionCookie(request));
 
@@ -30,17 +46,20 @@ export function proxy(request: NextRequest): NextResponse {
     redirectUrl.pathname = "/login";
     redirectUrl.search = "";
     redirectUrl.searchParams.set("next", `${pathname}${search}`);
-    return NextResponse.redirect(redirectUrl);
+    return withCorrelation(NextResponse.redirect(redirectUrl), correlationId);
   }
 
   if (hasSessionCookie && AUTH_ENTRY_PATHS.includes(pathname)) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/dashboard";
     redirectUrl.search = "";
-    return NextResponse.redirect(redirectUrl);
+    return withCorrelation(NextResponse.redirect(redirectUrl), correlationId);
   }
 
-  return NextResponse.next();
+  return withCorrelation(
+    NextResponse.next({ request: { headers: requestHeaders } }),
+    correlationId,
+  );
 }
 
 export const config = {

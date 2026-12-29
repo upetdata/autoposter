@@ -4,6 +4,7 @@ import {
   type FacebookPageStatus,
   type MetaAccountStatus,
 } from "@autoposter/core";
+import { log } from "../log";
 import { getPrisma, type Prisma, type PrismaClient } from "@autoposter/db";
 import { needsReconnectTemplate } from "@autoposter/email";
 import {
@@ -39,9 +40,6 @@ interface CheckDeps {
   getPageInfoFn?: typeof getPageInfo;
 }
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 function isAuthError(error: unknown): boolean {
   return error instanceof MetaApiError && classifyMetaError(error) === "AUTH";

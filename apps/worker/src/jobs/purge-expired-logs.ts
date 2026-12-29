@@ -1,4 +1,5 @@
 import { getPrisma, type PrismaClient } from "@autoposter/db";
+import { log } from "../log";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETENTION_YEARS_DAYS = 365;
@@ -17,9 +18,6 @@ export interface PurgeExpiredLogsResult {
   notifications: number;
 }
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 async function deleteInBatches<T extends { id: string }>(
   batchSize: number,

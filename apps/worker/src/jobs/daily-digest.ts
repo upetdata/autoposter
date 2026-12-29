@@ -1,4 +1,5 @@
 import type IORedis from "ioredis";
+import { log } from "../log";
 import { can, type WorkspaceRole } from "@autoposter/core";
 import { getPrisma, type PrismaClient } from "@autoposter/db";
 import { dailyDigestTemplate } from "@autoposter/email";
@@ -25,9 +26,6 @@ export interface DailyDigestResult {
   failed: number;
 }
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 export function localTimeParts(
   date: Date,

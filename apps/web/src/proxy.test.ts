@@ -27,4 +27,27 @@ describe("proxy optimistic auth guard", () => {
     const response = proxy(request);
     expect(response.headers.get("location")).toBeNull();
   });
+
+  it("meneruskan x-correlation-id valid ke request dan mengembalikannya di respons", () => {
+    const correlationId = "req_0123456789abcdef0123456789abcdef";
+    const request = new NextRequest("http://localhost:3000/settings", {
+      headers: {
+        cookie: "better-auth.session_token=abc",
+        "x-correlation-id": correlationId,
+      },
+    });
+    const response = proxy(request);
+    expect(response.headers.get("x-correlation-id")).toBe(correlationId);
+    expect(response.headers.get("x-middleware-request-x-correlation-id")).toBe(correlationId);
+  });
+
+  it("membuat x-correlation-id baru bila header klien tidak valid dan tetap mengembalikannya", () => {
+    const request = new NextRequest("http://localhost:3000/settings", {
+      headers: { cookie: "better-auth.session_token=abc" },
+    });
+    const response = proxy(request);
+    const correlationId = response.headers.get("x-correlation-id");
+    expect(correlationId).toMatch(/^req_[a-f0-9]{32}$/);
+    expect(response.headers.get("x-middleware-request-x-correlation-id")).toBe(correlationId);
+  });
 });

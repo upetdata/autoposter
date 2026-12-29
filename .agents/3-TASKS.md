@@ -1296,7 +1296,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M8 — Background Jobs Operasional, Health & Observability
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-03, T-04, T-59
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -1309,10 +1309,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Event operasional penting (publish gagal, reconnect, jumlah cleanup/purge, digest) dicatat terstruktur agar dapat dijadikan dasar alert di T-68.
 
 **Kriteria selesai:**
-- [ ] Unit test redaksi: password, token, cookie, authorization (termasuk field bersarang) tidak pernah muncul di output JSON.
-- [ ] Setiap log request web dan job worker memiliki `correlationId`; respons web mengembalikan header `x-correlation-id` yang sama.
-- [ ] Tanpa `SENTRY_DSN`, web & worker berjalan normal; konfigurasi membuktikan `sendDefaultPii: false`, sampling 10% di produksi, dan `beforeSend` menghapus field sensitif (unit test).
-- [ ] Error 500 ke klien memakai pesan generik + `correlationId` untuk penelusuran; tidak ada token/secret/password di log maupun event Sentry.
+- [x] Unit test redaksi: password, token, cookie, authorization (termasuk field bersarang) tidak pernah muncul di output JSON.
+- [x] Setiap log request web dan job worker memiliki `correlationId`; respons web mengembalikan header `x-correlation-id` yang sama.
+- [x] Tanpa `SENTRY_DSN`, web & worker berjalan normal; konfigurasi membuktikan `sendDefaultPii: false`, sampling 10% di produksi, dan `beforeSend` menghapus field sensitif (unit test).
+- [x] Error 500 ke klien memakai pesan generik + `correlationId` untuk penelusuran; tidak ada token/secret/password di log maupun event Sentry.
 
 ---
 

@@ -1,10 +1,8 @@
 import { UnrecoverableError } from "bullmq";
+import { log } from "../log";
 import { emailJobSchema } from "@autoposter/queue";
 import { sendEmail } from "@autoposter/email";
 
-function log(level: "info" | "warn" | "error", msg: string, extra: Record<string, unknown> = {}) {
-  console.log(JSON.stringify({ level, msg, ...extra }));
-}
 
 export function maskEmail(email: string): string {
   const [name, domain, ...rest] = email.split("@");
