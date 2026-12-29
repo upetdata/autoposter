@@ -1108,11 +1108,11 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 ## M7 — Worker Publikasi & Konten Profil (T-54 – T-58)
 
-### T-54 — Worker `publish-page`: klaim atomik & validasi prasyarat
+### T-54 - Worker `publish-page`: klaim atomik & validasi prasyarat
 
-- **Modul:** M7 — Worker Publikasi & Konten Profil
+- **Modul:** M7 - Worker Publikasi & Konten Profil
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-14, T-29, T-48, T-49
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -1127,10 +1127,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Buat baris `PublishAttempt` (`attemptNo = attemptCount`, `startedAt = now()`, `trigger = attemptCount === 1 ? "AUTO" : autoRetryCount > 0 ? "RETRY" : "MANUAL"`). Panggilan HTTP ke Meta terjadi **di luar transaksi DB**.
 
 **Kriteria selesai:**
-- [ ] Test: job stale / jadwal sudah bukan `SCHEDULED` → tidak ada panggilan Meta.
-- [ ] Dua job dengan payload sama diproses bersamaan: hanya satu yang berhasil klaim (`PROCESSING`), lainnya no-op.
-- [ ] `attemptCount` bertambah satu; `PublishAttempt` dibuat dengan nomor & trigger benar.
-- [ ] Jadwal lewat 60 menit → `FAILED`/`PAST_TOLERANCE`; Halaman `NEEDS_RECONNECT` → `HELD`; Halaman `DISABLED`/media tidak `READY` → `FAILED`; token tidak muncul di log.
+- [x] Test: job stale / jadwal sudah bukan `SCHEDULED` → tidak ada panggilan Meta.
+- [x] Dua job dengan payload sama diproses bersamaan: hanya satu yang berhasil klaim (`PROCESSING`), lainnya no-op.
+- [x] `attemptCount` bertambah satu; `PublishAttempt` dibuat dengan nomor & trigger benar.
+- [x] Jadwal lewat 60 menit → `FAILED`/`PAST_TOLERANCE`; Halaman `NEEDS_RECONNECT` → `HELD`; Halaman `DISABLED`/media tidak `READY` → `FAILED`; token tidak muncul di log.
 
 ### T-55 — `packages/meta` publishing: feed, foto, multi-foto & video resumable
 
