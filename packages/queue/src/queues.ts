@@ -45,8 +45,12 @@ export function publishJobId(scheduleId: string, scheduledForMs: number): string
   return `publish:${scheduleId}:${scheduledForMs}`;
 }
 
-export function profileReminderJobId(reminderId: string, phase: 1 | 2): string {
-  return `reminder:${reminderId}:${phase}`;
+export function profileReminderJobId(
+  reminderId: string,
+  phase: "FIRST" | "SECOND",
+  dueAtMs: number,
+): string {
+  return `profile-reminder__${reminderId}__${phase}__${dueAtMs}`;
 }
 
 /** Enqueue/jadwalkan publikasi Halaman. Idempoten lewat jobId deterministik. */
@@ -90,11 +94,12 @@ export async function enqueueProfileReminder(
   options: { delayMs?: number } = {},
 ): Promise<string> {
   const data = profileReminderJobSchema.parse(payload);
-  const jobId = profileReminderJobId(data.reminderId, data.phase);
+  const jobId = profileReminderJobId(data.reminderId, data.phase, data.dueAt);
+  const delay = Math.max(0, options.delayMs ?? data.dueAt - Date.now());
   await getQueue(QUEUE_NAMES.profileReminder).add("profile-reminder", data, {
     ...DEFAULT_JOB_OPTIONS,
     jobId,
-    delay: Math.max(0, options.delayMs ?? 0),
+    delay,
     attempts: 1,
   });
   return jobId;
@@ -102,14 +107,15 @@ export async function enqueueProfileReminder(
 
 export async function removeProfileReminderJob(
   reminderId: string,
-  phase: 1 | 2,
+  phase: "FIRST" | "SECOND",
+  dueAtMs: number,
 ): Promise<boolean> {
   const job = await getQueue(QUEUE_NAMES.profileReminder).getJob(
-    profileReminderJobId(reminderId, phase),
+    profileReminderJobId(reminderId, phase, dueAtMs),
   );
   if (!job) return false;
   const state = await job.getState();
-  if (state === "delayed" || state === "waiting") {
+  if (state === "delayed" || state === "waiting" || state === "prioritized") {
     await job.remove();
     return true;
   }

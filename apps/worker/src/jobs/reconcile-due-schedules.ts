@@ -246,14 +246,15 @@ async function ensurePublishJob(
 
 async function ensureReminderJob(
   reminderId: string,
-  phase: 1 | 2,
+  phase: "FIRST" | "SECOND",
+  dueAtMs: number,
   summary: ReconcileDueSchedulesResult,
 ): Promise<void> {
-  const jobId = profileReminderJobId(reminderId, phase);
+  const jobId = profileReminderJobId(reminderId, phase, dueAtMs);
   try {
     const existing = await getQueue(QUEUE_NAMES.profileReminder).getJob(jobId);
     if (existing) return;
-    await enqueueProfileReminder({ reminderId, phase }, { delayMs: 0 });
+    await enqueueProfileReminder({ reminderId, phase, dueAt: dueAtMs }, { delayMs: 0 });
     summary.remindersEnsured += 1;
   } catch (error) {
     log("error", "reconcile_reminder_job_ensure_failed", {
@@ -491,7 +492,7 @@ export async function runReconcileDueSchedules(
   });
   for (const reminder of dueReminders) {
     if (reminder.firstSentAt === null) {
-      await ensureReminderJob(reminder.id, 1, summary);
+      await ensureReminderJob(reminder.id, "FIRST", reminder.remindAt.getTime(), summary);
       continue;
     }
     if (
@@ -499,7 +500,12 @@ export async function runReconcileDueSchedules(
       reminder.secondSentAt === null &&
       now.getTime() >= reminder.remindAt.getTime() + REMINDER_SECOND_DELAY_MS
     ) {
-      await ensureReminderJob(reminder.id, 2, summary);
+      await ensureReminderJob(
+        reminder.id,
+        "SECOND",
+        reminder.remindAt.getTime() + REMINDER_SECOND_DELAY_MS,
+        summary,
+      );
     }
   }
 

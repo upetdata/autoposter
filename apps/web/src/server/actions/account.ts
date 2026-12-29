@@ -95,8 +95,8 @@ export async function requestAccountDeletion(input: {
       }
 
       const reminders = await tx.profileReminder.findMany({
-        where: { workspaceId, status: "SCHEDULED" },
-        select: { id: true },
+        where: { workspaceId, status: { in: ["SCHEDULED", "REMINDED"] } },
+        select: { id: true, remindAt: true },
       });
       if (reminders.length > 0) {
         await tx.profileReminder.updateMany({
@@ -179,7 +179,10 @@ export async function requestAccountDeletion(input: {
 
       return {
         schedules,
-        reminderIds: reminders.map((reminder) => reminder.id),
+        reminders: reminders.map((reminder) => ({
+          id: reminder.id,
+          remindAtMs: reminder.remindAt.getTime(),
+        })),
       };
     });
 
@@ -190,12 +193,16 @@ export async function requestAccountDeletion(input: {
         logQueueCleanupFailure("publish", schedule.id);
       }
     }
-    for (const reminderId of cleanup.reminderIds) {
-      for (const phase of [1, 2] as const) {
+    for (const reminder of cleanup.reminders) {
+      const secondDueAtMs = reminder.remindAtMs + 15 * 60_000;
+      for (const entry of [
+        { phase: "FIRST" as const, dueAtMs: reminder.remindAtMs },
+        { phase: "SECOND" as const, dueAtMs: secondDueAtMs },
+      ]) {
         try {
-          await removeProfileReminderJob(reminderId, phase);
+          await removeProfileReminderJob(reminder.id, entry.phase, entry.dueAtMs);
         } catch {
-          logQueueCleanupFailure("reminder", reminderId);
+          logQueueCleanupFailure("reminder", reminder.id);
         }
       }
     }

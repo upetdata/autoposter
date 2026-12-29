@@ -9,7 +9,7 @@ const state = vi.hoisted(() => ({
   session: null as AuthSessionData | null,
   headers: new Headers(),
   removedPublishJobs: [] as Array<{ scheduleId: string; scheduledForMs: number }>,
-  removedReminderJobs: [] as Array<{ reminderId: string; phase: number }>,
+  removedReminderJobs: [] as Array<{ reminderId: string; phase: string; dueAtMs: number }>,
 }));
 
 vi.mock("@autoposter/queue", () => ({
@@ -17,8 +17,8 @@ vi.mock("@autoposter/queue", () => ({
     state.removedPublishJobs.push({ scheduleId, scheduledForMs });
     return true;
   },
-  removeProfileReminderJob: async (reminderId: string, phase: number) => {
-    state.removedReminderJobs.push({ reminderId, phase });
+  removeProfileReminderJob: async (reminderId: string, phase: string, dueAtMs: number) => {
+    state.removedReminderJobs.push({ reminderId, phase, dueAtMs });
     return true;
   },
 }));
@@ -344,9 +344,10 @@ describeDb("requestAccountDeletion T-26 (Postgres nyata)", () => {
       where: { id: data.reminder.id },
     });
     expect(storedReminder.status).toBe("CANCELLED");
+    const remindAtMs = data.reminder.remindAt.getTime();
     expect(state.removedReminderJobs).toEqual([
-      { reminderId: data.reminder.id, phase: 1 },
-      { reminderId: data.reminder.id, phase: 2 },
+      { reminderId: data.reminder.id, phase: "FIRST", dueAtMs: remindAtMs },
+      { reminderId: data.reminder.id, phase: "SECOND", dueAtMs: remindAtMs + 15 * 60_000 },
     ]);
 
     const storedMeta = await db.metaAccount.findUniqueOrThrow({ where: { id: data.meta.id } });
