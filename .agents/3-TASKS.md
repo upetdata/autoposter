@@ -1066,7 +1066,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M6 — Persetujuan, Penjadwalan & Kalender
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-28, T-51
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -1075,10 +1075,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 **Deskripsi:** Halaman `/calendar`: tampilan bulan (default), minggu, dan daftar; navigasi sebelumnya/berikutnya/hari ini; filter Halaman & status (`PageSchedule.status` + jenis event); event ditempatkan pada tanggal yang benar menurut zona waktu workspace/pengguna, dengan warna badge per status (`SCHEDULED`, `PROCESSING`, `HELD`, `PUBLISHED`, `FAILED`, `CANCELLED`, pengingat profil); klik event membuka popover/detail (judul konten, Halaman, waktu, status, tautan ke `/content/[id]`); tombol "Buat konten" ke `/content/new`. Data diambil dari `/api/calendar` via TanStack Query untuk rentang tampilan (≤ 62 hari; bulanan mengambil buffer minggu), `staleTime` 15–30 detik; polling 5–10 detik hanya bila ada item `PROCESSING` pada rentang dan tab aktif (`refetchIntervalInBackground: false`). Komponen kalender di-`dynamic import`; skeleton saat memuat; empty state; di mobile tampilan daftar jadi default.
 
 **Kriteria selesai:**
-- [ ] Navigasi bulan/minggu/daftar dan filter berfungsi.
-- [ ] Event 23:30 UTC tampil di tanggal yang benar untuk zona waktu `Asia/Jakarta`.
-- [ ] Polling berhenti saat tidak ada item aktif / tab background.
-- [ ] Klik event mengarah ke detail konten yang benar; data workspace lain tidak tampil.
+- [x] Navigasi bulan/minggu/daftar dan filter berfungsi.
+- [x] Event 23:30 UTC tampil di tanggal yang benar untuk zona waktu `Asia/Jakarta`.
+- [x] Polling berhenti saat tidak ada item aktif / tab background.
+- [x] Klik event mengarah ke detail konten yang benar; data workspace lain tidak tampil.
 
 ### T-53 — Worker `reconcile-due-schedules` (setiap menit)
 
