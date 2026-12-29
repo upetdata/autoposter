@@ -18,6 +18,7 @@ import { getPrisma, type Prisma } from "@autoposter/db";
 import { removePublishJob } from "@autoposter/queue";
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
 import { requirePermission } from "@/server/auth/rbac";
+import { recomputeContentStatus } from "@/server/content/recompute-status";
 import {
   saveContentVersion,
   toMediaSnapshot,
@@ -320,7 +321,6 @@ export async function saveContentDraft(
         });
       }
 
-      const nextStatus: ContentStatus = "DRAFT";
       await tx.content.update({
         where: { id: existing.id },
         data: {
@@ -329,12 +329,14 @@ export async function saveContentDraft(
           brief,
           caption,
           tone: data.tone,
-          status: nextStatus,
           version: nextVersion,
           approvedAt: null,
           approvedById: null,
         },
       });
+      const nextStatus =
+        (await recomputeContentStatus(tx, existing.id, { ignoreTerminalHistory: true })) ??
+        ("DRAFT" as ContentStatus);
 
       await writeAuditLog(
         {
@@ -462,16 +464,17 @@ export async function saveMediaOrder(
         changeSource: "USER",
         changedById: userId,
       });
-      const nextStatus: ContentStatus = "DRAFT";
       await tx.content.update({
         where: { id: content.id },
         data: {
-          status: nextStatus,
           version: nextVersion,
           approvedAt: null,
           approvedById: null,
         },
       });
+      const nextStatus: ContentStatus =
+        (await recomputeContentStatus(tx, content.id, { ignoreTerminalHistory: true })) ??
+        (content.status as ContentStatus);
       await writeAuditLog(
         {
           workspaceId,
@@ -570,6 +573,7 @@ export async function deleteContent(
         where: { id: content.id },
         data: { deletedAt: now },
       });
+      await recomputeContentStatus(tx, content.id);
 
       await writeAuditLog(
         {

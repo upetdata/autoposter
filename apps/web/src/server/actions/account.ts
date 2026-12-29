@@ -12,6 +12,7 @@ import { removeProfileReminderJob, removePublishJob } from "@autoposter/queue";
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
 import { verifyPassword } from "@/server/auth/password";
 import { requirePermission } from "@/server/auth/rbac";
+import { recomputeContentStatus } from "@/server/content/recompute-status";
 
 export interface RequestAccountDeletionResult {
   deleted: true;
@@ -81,13 +82,16 @@ export async function requestAccountDeletion(input: {
 
       const schedules = await tx.pageSchedule.findMany({
         where: { workspaceId, status: { notIn: [...TERMINAL_SCHEDULE_STATUSES] } },
-        select: { id: true, scheduledFor: true },
+        select: { id: true, scheduledFor: true, contentId: true },
       });
       if (schedules.length > 0) {
         await tx.pageSchedule.updateMany({
           where: { id: { in: schedules.map((schedule) => schedule.id) } },
           data: { status: "CANCELLED", cancelledAt: now, nextAttemptAt: null },
         });
+        for (const contentId of new Set(schedules.map((schedule) => schedule.contentId))) {
+          await recomputeContentStatus(tx, contentId);
+        }
       }
 
       const reminders = await tx.profileReminder.findMany({

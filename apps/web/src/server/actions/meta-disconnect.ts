@@ -6,6 +6,7 @@ import { getPrisma } from "@autoposter/db";
 import { removePublishJob } from "@autoposter/queue";
 import { AUDIT_ACTIONS, writeAuditLog } from "@/server/audit/write-audit-log";
 import { requirePermission } from "@/server/auth/rbac";
+import { recomputeContentStatus } from "@/server/content/recompute-status";
 
 const ACTIVE_SCHEDULE_STATUSES = ["SCHEDULED", "HELD"] as const;
 
@@ -79,13 +80,16 @@ export async function disconnectPage(input: {
           pageId: page.id,
           status: { in: [...ACTIVE_SCHEDULE_STATUSES] },
         },
-        select: { id: true, scheduledFor: true },
+        select: { id: true, scheduledFor: true, contentId: true },
       });
       if (schedules.length > 0) {
         await tx.pageSchedule.updateMany({
           where: { id: { in: schedules.map((schedule) => schedule.id) } },
           data: { status: "CANCELLED", cancelledAt: new Date(), nextAttemptAt: null },
         });
+        for (const contentId of new Set(schedules.map((schedule) => schedule.contentId))) {
+          await recomputeContentStatus(tx, contentId);
+        }
       }
 
       await tx.facebookPage.updateMany({
@@ -162,13 +166,16 @@ export async function disconnectMetaAccount(input: {
                 pageId: { in: pageIds },
                 status: { in: [...ACTIVE_SCHEDULE_STATUSES] },
               },
-              select: { id: true, scheduledFor: true },
+              select: { id: true, scheduledFor: true, contentId: true },
             });
       if (schedules.length > 0) {
         await tx.pageSchedule.updateMany({
           where: { id: { in: schedules.map((schedule) => schedule.id) } },
           data: { status: "CANCELLED", cancelledAt: new Date(), nextAttemptAt: null },
         });
+        for (const contentId of new Set(schedules.map((schedule) => schedule.contentId))) {
+          await recomputeContentStatus(tx, contentId);
+        }
       }
 
       if (pageIds.length > 0) {
