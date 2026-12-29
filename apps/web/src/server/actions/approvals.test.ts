@@ -6,6 +6,8 @@ import type { AuthSessionData } from "@/server/auth/guards";
 import {
   approveContent,
   autoApproveIfNotRequired,
+  getApprovalReviewDetail,
+  loadApprovalHistoryPage,
   rejectContent,
   submitContentForApproval,
 } from "./approvals";
@@ -506,5 +508,70 @@ describeIntegration("approval actions T-46 (Postgres + Redis nyata)", () => {
     expect(skipped).toBe(false);
     const unchanged = await db.content.findUniqueOrThrow({ where: { id: requiredContent.id } });
     expect(unchanged.approvedAt).toBeNull();
+  });
+
+  it("detail tinjau & halaman riwayat hanya untuk reviewer dan terisolasi workspace", async () => {
+    const db = await loadDb();
+    const a = await createWorkspace(db, "DetailA");
+    const b = await createWorkspace(db, "DetailB");
+    const editor = await addMember(db, a.workspace.id, "EDITOR", "DetailAEditor");
+
+    const content = await createContent(db, {
+      workspaceId: a.workspace.id,
+      authorId: editor.id,
+      status: "PENDING_APPROVAL",
+      caption: "Caption untuk ditinjau",
+    });
+    await db.content.update({
+      where: { id: content.id },
+      data: { submittedAt: new Date() },
+    });
+    await db.contentApproval.create({
+      data: {
+        contentId: content.id,
+        workspaceId: a.workspace.id,
+        requestedById: editor.id,
+      },
+    });
+    const otherContent = await createContent(db, {
+      workspaceId: b.workspace.id,
+      authorId: b.owner.id,
+      status: "PENDING_APPROVAL",
+      caption: "Rahasia B",
+    });
+
+    loginAs(editor, a.workspace.id);
+    const editorHistory = await loadApprovalHistoryPage({});
+    expect(editorHistory).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+    const editorDetail = await getApprovalReviewDetail({ contentId: content.id });
+    expect(editorDetail).toMatchObject({ ok: false, error: { code: "FORBIDDEN" } });
+
+    loginAs(a.owner, a.workspace.id);
+    const detail = await getApprovalReviewDetail({ contentId: content.id });
+    expect(detail.ok).toBe(true);
+    if (!detail.ok) return;
+    expect(detail.data).toMatchObject({
+      requestedById: editor.id,
+      submitterName: editor.name,
+    });
+    expect(detail.data.content).toMatchObject({
+      id: content.id,
+      title: "Konten Approval",
+      caption: "Caption untuk ditinjau",
+      status: "PENDING_APPROVAL",
+    });
+
+    const crossDetail = await getApprovalReviewDetail({ contentId: otherContent.id });
+    expect(crossDetail).toMatchObject({ ok: false, error: { code: "CONTENT_NOT_FOUND" } });
+
+    const history = await loadApprovalHistoryPage({});
+    expect(history.ok).toBe(true);
+
+    await db.content.update({ where: { id: content.id }, data: { status: "APPROVED" } });
+    const staleDetail = await getApprovalReviewDetail({ contentId: content.id });
+    expect(staleDetail).toMatchObject({
+      ok: false,
+      error: { code: "CONFLICT", message: "Konten tidak lagi menunggu persetujuan." },
+    });
   });
 });
