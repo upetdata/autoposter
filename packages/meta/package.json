@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@autoposter/config": "workspace:*",
-    "@autoposter/core": "workspace:*"
+    "@autoposter/core": "workspace:*",
+    "@autoposter/storage": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

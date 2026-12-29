@@ -1132,11 +1132,11 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - [x] `attemptCount` bertambah satu; `PublishAttempt` dibuat dengan nomor & trigger benar.
 - [x] Jadwal lewat 60 menit → `FAILED`/`PAST_TOLERANCE`; Halaman `NEEDS_RECONNECT` → `HELD`; Halaman `DISABLED`/media tidak `READY` → `FAILED`; token tidak muncul di log.
 
-### T-55 — `packages/meta` publishing: feed, foto, multi-foto & video resumable
+### T-55 - `packages/meta` publishing: feed, foto, multi-foto & video resumable
 
-- **Modul:** M7 — Worker Publikasi & Konten Profil
+- **Modul:** M7 - Worker Publikasi & Konten Profil
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-29, T-30, T-38
 - **Estimasi:** 6 jam
 - **Tanggal:** 2026-12-28
@@ -1150,10 +1150,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - Kembalikan `{ externalPostId, permalinkUrl: "https://www.facebook.com/{postId}" }`. V1 tidak mencampur gambar dan video dalam satu konten. Tandai error dengan `requestSent` agar bisa dibedakan `RETRYABLE` vs `UNCERTAIN`.
 
 **Kriteria selesai:**
-- [ ] Test dengan mock fetch: teks memanggil `/feed`; 1 foto memanggil `/photos` dengan `url` + `caption`; multi-foto memanggil `/photos` (`published=false`) berurutan lalu `/feed` dengan `attached_media`.
-- [ ] Video menjalankan fase start → transfer (chunk benar) → finish dengan `description = caption`.
-- [ ] Signed GET URL video/foto ber-TTL ≤ 15 menit; ID pos dikembalikan bersama `permalinkUrl`.
-- [ ] Error di tiap langkah membawa klasifikasi yang benar dan flag `requestSent`.
+- [x] Test dengan mock fetch: teks memanggil `/feed`; 1 foto memanggil `/photos` dengan `url` + `caption`; multi-foto memanggil `/photos` (`published=false`) berurutan lalu `/feed` dengan `attached_media`.
+- [x] Video menjalankan fase start → transfer (chunk benar) → finish dengan `description = caption`.
+- [x] Signed GET URL video/foto ber-TTL ≤ 15 menit; ID pos dikembalikan bersama `permalinkUrl`.
+- [x] Error di tiap langkah membawa klasifikasi yang benar dan flag `requestSent`.
 
 ### T-56 — Outcome publikasi: retry otomatis, auth error, uncertain, notifikasi & audit
 

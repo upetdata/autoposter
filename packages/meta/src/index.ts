@@ -62,6 +62,18 @@ export {
   type MockMetaRequestInfo,
   type MockMetaResponse,
 } from "./mock";
+export {
+  publishPageContent,
+  type PublishMedia,
+  type PublishPageContentDeps,
+  type PublishPageContentInput,
+  type PublishResult,
+} from "./publish";
+export {
+  uploadVideoResumable,
+  type UploadVideoDeps,
+  type UploadVideoInput,
+} from "./video-upload";
 export type {
   MetaApiHost,
   MetaClientOptions,
