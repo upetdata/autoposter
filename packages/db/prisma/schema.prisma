@@ -451,9 +451,9 @@ model ContentApproval {
   requestedById String?          @db.Uuid
   requestedAt   DateTime         @default(now()) @db.Timestamptz(3)
   reviewerId    String?          @db.Uuid
-  decision      ApprovalDecision
+  decision      ApprovalDecision?
   note          String?
-  decidedAt     DateTime         @db.Timestamptz(3)
+  decidedAt     DateTime?        @db.Timestamptz(3)
 
   content     Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
