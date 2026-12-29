@@ -1322,7 +1322,7 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 
 - **Modul:** M9 — Keamanan, Testing & Deploy Railway
 - **Prioritas:** High
-- **Status:** Todo
+- **Status:** Done
 - **Dependensi:** T-02, T-13, T-17
 - **Estimasi:** 5 jam
 - **Tanggal:** 2026-12-28
@@ -1335,10 +1335,10 @@ Buat helper server `recomputeContentStatus(tx, contentId)` yang membaca `PageSch
 - **Batas body & input:** tolak body JSON > 1 MB dengan 413 `PAYLOAD_TOO_LARGE` sebelum parsing (berlaku untuk route non-upload; file tidak lewat server). Tetapkan konstanta di `@autoposter/core` (`MAX_TITLE_LENGTH = 200`, `MAX_BRIEF_LENGTH = 2000`, `MAX_CAPTION_LENGTH = 5000`, `MAX_MEDIA_PER_CONTENT = 10`, `MAX_PAGES_PER_SCHEDULE = 5`) dan terapkan di seluruh skema Zod konten/AI/jadwal. Verifikasi tidak ada `dangerouslySetInnerHTML` tanpa sanitasi.
 
 **Kriteria selesai:**
-- [ ] Semua respons route memuat header keamanan yang ditetapkan; CSP production ketat (tanpa `unsafe-eval`/`unsafe-inline` untuk script) dan tidak memblokir R2 presigned `PUT`, Sentry, maupun font.
-- [ ] `poweredByHeader` nonaktif; Server Action dari origin asing ditolak; Route Handler state-changing tanpa origin tepercaya → 403 (unit test).
-- [ ] Body > 1 MB → 413; field melebihi batas (judul/brief/caption) atau jumlah media/Halaman berlebih → 400/422 dari Zod server (unit test).
-- [ ] HSTS hanya muncul di production; di development CSP tetap mengizinkan HMR; tersedia bukti cek header (test/curl) untuk route utama.
+- [x] Semua respons route memuat header keamanan yang ditetapkan; CSP production ketat (tanpa `unsafe-eval`/`unsafe-inline` untuk script) dan tidak memblokir R2 presigned `PUT`, Sentry, maupun font.
+- [x] `poweredByHeader` nonaktif; Server Action dari origin asing ditolak; Route Handler state-changing tanpa origin tepercaya → 403 (unit test).
+- [x] Body > 1 MB → 413; field melebihi batas (judul/brief/caption) atau jumlah media/Halaman berlebih → 400/422 dari Zod server (unit test).
+- [x] HSTS hanya muncul di production; di development CSP tetap mengizinkan HMR; tersedia bukti cek header (test/curl) untuk route utama.
 
 ### T-64 — Halaman legal `/privacy` & `/terms` + checkbox persetujuan registrasi
 
