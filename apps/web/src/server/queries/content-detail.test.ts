@@ -186,8 +186,11 @@ describeDb("query /content/[id] T-45 (Postgres nyata)", () => {
     expect(detail.media[0]!.previewUrl).toContain("signed.example");
     expect(detail.schedules).toHaveLength(1);
     expect(detail.schedules[0]).toMatchObject({
+      pageId: page.id,
       pageName: "Halaman Detail",
+      pageStatus: "CONNECTED",
       status: "FAILED",
+      errorCode: null,
       errorMessage: "Token Halaman kedaluwarsa.",
       uncertain: true,
       permalinkUrl: null,

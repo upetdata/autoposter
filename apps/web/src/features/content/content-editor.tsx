@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, ExternalLink, Loader2, Save, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Trash2 } from "lucide-react";
 import {
   MAX_BRIEF_LENGTH,
   MAX_CAPTION_LENGTH,
   MAX_TITLE_LENGTH,
   type ContentTone,
-  type PageScheduleStatus,
 } from "@autoposter/core";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +37,8 @@ import {
   CONTENT_TONE_LABELS,
 } from "./content-utils";
 import { MediaManager, type MediaManagerItem } from "./media-manager";
+import type { SchedulePageOption } from "./schedule-dialog";
+import { ScheduleList } from "./schedule-list";
 import { VersionHistory } from "./version-history";
 
 const CARD_CLASS = "rounded-xl border border-border bg-card p-4 sm:p-5";
@@ -45,15 +46,6 @@ const SELECT_CLASS =
   "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 const TEXTAREA_CLASS =
   "flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
-
-const SCHEDULE_STATUS_LABELS: Record<PageScheduleStatus, string> = {
-  SCHEDULED: "Terjadwal",
-  HELD: "Ditahan",
-  PROCESSING: "Diproses",
-  PUBLISHED: "Terbit",
-  FAILED: "Gagal",
-  CANCELLED: "Dibatalkan",
-};
 
 type EditLockReason = "PENDING_APPROVAL" | "PROCESSING" | "READ_ONLY" | "FORBIDDEN" | null;
 
@@ -86,14 +78,6 @@ const LOCK_INFO: Record<Exclude<EditLockReason, null>, string> = {
   FORBIDDEN: "Peranmu tidak memiliki izin untuk mengubah konten ini.",
 };
 
-function scheduleErrorMessage(status: PageScheduleStatus, message: string | null): string | null {
-  if (message) return message;
-  if (status === "FAILED") {
-    return "Publikasi gagal. Periksa kembali koneksi Halaman atau coba lagi nanti.";
-  }
-  return null;
-}
-
 export function ContentEditor({
   content,
   canUpdate,
@@ -101,6 +85,8 @@ export function ContentEditor({
   canSubmitApproval,
   canSchedule,
   canManageReminder,
+  schedulePages,
+  timezone,
 }: {
   content: ContentDetail;
   canUpdate: boolean;
@@ -108,6 +94,8 @@ export function ContentEditor({
   canSubmitApproval: boolean;
   canSchedule: boolean;
   canManageReminder: boolean;
+  schedulePages: SchedulePageOption[];
+  timezone: string;
 }) {
   const router = useRouter();
   const lockReason = resolveLockReason({ content, canUpdate });
@@ -239,6 +227,8 @@ export function ContentEditor({
                 contentId={content.id}
                 content={content}
                 canSchedule={canSchedule}
+                pages={schedulePages}
+                timezone={timezone}
               />
             ) : null}
             {content.kind === "PROFILE_POST" ? (
@@ -396,64 +386,11 @@ export function ContentEditor({
           </section>
 
           {content.kind === "PAGE_POST" ? (
-            <section className={CARD_CLASS} aria-labelledby="content-publish-heading">
-              <h2 id="content-publish-heading" className="mb-3 text-base font-semibold">
-                Status publikasi per Halaman
-              </h2>
-              {content.schedules.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Belum ada jadwal publikasi.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {content.schedules.map((schedule) => {
-                    const errorMessage = scheduleErrorMessage(schedule.status, schedule.errorMessage);
-                    return (
-                      <li
-                        key={schedule.id}
-                        className="rounded-lg border border-border bg-background p-3 text-sm"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-medium">{schedule.pageName}</span>
-                          <Badge
-                            variant={
-                              schedule.status === "PUBLISHED"
-                                ? "default"
-                                : schedule.status === "FAILED"
-                                  ? "destructive"
-                                  : "secondary"
-                            }
-                          >
-                            {SCHEDULE_STATUS_LABELS[schedule.status]}
-                          </Badge>
-                        </div>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {schedule.scheduledForLabel}
-                        </p>
-                        {schedule.status === "PUBLISHED" && schedule.permalinkUrl ? (
-                          <a
-                            href={schedule.permalinkUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                          >
-                            Lihat postingan
-                            <ExternalLink aria-hidden="true" className="size-3" />
-                          </a>
-                        ) : null}
-                        {schedule.uncertain ? (
-                          <p className="mt-2 flex items-start gap-1 text-xs text-amber-800 dark:text-amber-300">
-                            <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                            Status publikasi belum pasti. Periksa Halaman sebelum mencoba ulang.
-                          </p>
-                        ) : null}
-                        {errorMessage ? (
-                          <p className="mt-2 text-xs text-destructive">{errorMessage}</p>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
+            <ScheduleList
+              schedules={content.schedules}
+              canSchedule={canSchedule}
+              timezone={timezone}
+            />
           ) : null}
         </div>
 
